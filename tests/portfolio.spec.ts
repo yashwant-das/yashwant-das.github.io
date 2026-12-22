@@ -145,13 +145,61 @@ test.describe('Portfolio', () => {
   test('lets the sidebar nodes glow, but not for reduced motion', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const glow = page.locator('.branches .glow');
-    for (const colour of ['test', 'pass', 'bug']) {
-      expect(await page.locator(`.branches .glow.${colour}`).count()).toBeGreaterThan(5);
-    }
-    await expect(glow.first()).toHaveCSS('animation-name', 'breathe');
+    await expect(glow.first()).toHaveCSS('animation-name', 'breathe, recolour');
+    // Each node takes all three colours in turn, and only changes in the dark.
+    const nodes = await glow.evaluateAll((circles) =>
+      circles.map((circle) => {
+        const [breathe, recolour] = circle.getAnimations() as [Animation, Animation];
+        const pace = Number(breathe.effect!.getComputedTiming().duration);
+        const { delay } = breathe.effect!.getComputedTiming();
+        const look = (time: number) => {
+          breathe.currentTime = recolour.currentTime = time;
+          const { fill, opacity } = getComputedStyle(circle);
+          return { fill, opacity: Number(opacity) };
+        };
+        const cycle = [1, 2, 3].map((n) => n * pace + delay!);
+        return {
+          colours: new Set(cycle.map((start) => look(start + pace * 0.13).fill)).size,
+          steady: cycle.every(
+            (start) => look(start + pace * 0.01).fill === look(start + pace * 0.25).fill
+          ),
+          dark: cycle.every((start) => look(start).opacity < 0.01),
+        };
+      })
+    );
+    expect(nodes.length).toBeGreaterThan(20);
+    expect(nodes.filter((n) => n.colours !== 3 || !n.steady || !n.dark)).toEqual([]);
+    // Beside the hero only, so nothing moves next to the text further down.
+    await expect(page.locator('.glows')).toHaveCSS('visibility', 'visible');
+    await page.locator('#toolbox').scrollIntoViewIfNeeded();
+    await expect(page.locator('.glows')).toHaveCSS('visibility', 'hidden');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(glow.first()).toHaveCSS('animation-name', 'none');
     await expect(glow.first()).toHaveCSS('opacity', '0');
+  });
+
+  test('leaves room for Safari’s floating bars on small screens', async ({ page }) => {
+    const strip = () => page.evaluate(() => getComputedStyle(document.body, '::after').content);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await strip()).toBe('none');
+    // Safari only extends a plain, fixed element up behind the clock.
+    await expect(page.locator('.cap')).toHaveCSS('position', 'fixed');
+    await expect(page.locator('.cap')).toHaveCSS('background-image', 'none');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(await strip()).toBe('""');
+  });
+
+  test('puts a node at every split in the sidebar branches', async ({ page }) => {
+    const missing = await page.locator('.branches svg').evaluate((svg) => {
+      const at = (el: Element) => `${el.getAttribute('cx')} ${el.getAttribute('cy')}`;
+      const nodes = new Set([...svg.querySelectorAll('circle')].map(at));
+      const splits = svg
+        .querySelector('path')!
+        .getAttribute('d')!
+        .match(/M[\d.]+ [\d.]+(?=L)/g)!;
+      return splits.map((split) => split.slice(1)).filter((split) => !nodes.has(split));
+    });
+    expect(missing).toEqual([]);
   });
 
   test('lines the mark up with the menu', async ({ page }) => {
