@@ -132,10 +132,12 @@ function renderSidebar(data: PortfolioData, visible: Set<SectionId>): string {
   </header>`;
 }
 
-// The dots on each branch, in rows from the top. A branch leaves the one before
+// The dots on each branch, in rows from the top, starting with the menu's own
+// line, which runs on down from Contact. Every other branch leaves the one before
 // it one row above its own first dot, where that one has a dot too, and the
 // gaps between dots grow on the way down.
 const BRANCHES = [
+  [-1, 5, 10, 15, 21, 28, 35, 43, 52, 61],
   [0, 3, 7, 12, 18, 24, 31, 38, 46, 55, 64],
   [1, 5, 10],
   [6, 9, 14, 20, 27, 34, 41, 49, 58, 67],
@@ -153,29 +155,30 @@ function scatter(seed: number): number {
 }
 
 // Test branches running down from the menu, purely as decoration. Each node
-// glows now and then in one of the mark's colours, at a pace of its own.
+// glows now and then at a pace of its own, each time in the mark's next colour.
 function renderBranches(): string {
   const height = 1600;
-  const x = (branch: number) => branch * 20 + 20.5;
+  const x = (branch: number) => branch * 20 + 0.5;
   const y = (row: number) => row * 22 + 48;
   const lines = BRANCHES.map(([first], i) => {
-    const from = i === 0 ? y(0) - 15 : y(first! - 1);
-    // The second branch joins the first again; the rest run on.
-    const end = i === 1 ? `V${y(17)}L${x(0)} ${y(18)}` : `V${height}`;
-    return `M${x(i) - 20} ${from}L${x(i)} ${y(first!)}${end}`;
+    if (i === 0) return `M${x(0)} 0V${height}`;
+    // The third branch joins the second again; the rest run on.
+    const end = i === 2 ? `V${y(17)}L${x(1)} ${y(18)}` : `V${height}`;
+    return `M${x(i - 1)} ${y(first! - 1)}L${x(i)} ${y(first!)}${end}`;
   }).join('');
-  const colours = ['test', 'pass', 'bug'];
-  const dots = BRANCHES.flatMap((rows, i) =>
-    rows.map((row) => {
-      const seed = i * 100 + row + 1;
-      const at = `cx="${x(i)}" cy="${y(row)}" r="2.5"`;
-      const colour = colours[Math.floor(scatter(seed) * 3)];
-      const pace = 9 + scatter(seed + 0.3) * 8;
+  const nodes = BRANCHES.flatMap((rows, i) =>
+    rows.map((row) => ({ seed: i * 100 + row + 1, at: `cx="${x(i)}" cy="${y(row)}" r="2.5"` }))
+  );
+  const dots = nodes.map(({ at }) => `<circle ${at}/>`).join('');
+  const glows = nodes
+    .map(({ seed, at }) => {
+      const turn = Math.floor(scatter(seed) * 3);
+      const pace = 14 + scatter(seed + 0.3) * 10;
       const start = scatter(seed + 0.6) * pace;
-      return `<circle ${at}/><circle class="glow ${colour}" ${at} style="animation-duration:${pace.toFixed(1)}s;animation-delay:-${start.toFixed(1)}s"/>`;
+      return `<circle class="glow" ${at} style="--pace:${pace.toFixed(1)}s;--start:-${start.toFixed(1)}s;--turn:${turn}"/>`;
     })
-  ).join('');
-  return `<div class="branches" aria-hidden="true"><svg width="180" height="${height}" viewBox="0 0 180 ${height}" focusable="false"><path d="M0.5 0V${height}${lines}"/>${dots}</svg></div>`;
+    .join('');
+  return `<div class="branches" aria-hidden="true"><svg width="180" height="${height}" viewBox="0 0 180 ${height}" focusable="false"><path d="${lines}"/>${dots}<g class="glows">${glows}</g></svg></div>`;
 }
 
 function renderHero(data: PortfolioData, visible: Set<SectionId>, icon: IconResolver): string {
@@ -416,7 +419,8 @@ export function renderPage(data: PortfolioData, icon: IconResolver): RenderedPag
     visible.has('contact') ? renderContact(data, icon) : '',
   ].filter(Boolean);
 
-  const body = `<div class="page">
+  const body = `<div class="cap" aria-hidden="true"></div>
+<div class="page">
   ${renderSidebar(data, visible)}
   <div class="sheet">
     <div class="sections">

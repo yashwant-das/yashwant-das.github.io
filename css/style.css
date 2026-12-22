@@ -263,7 +263,7 @@ button {
    ========================================================================== */
 
 /* The frame's top and bottom stay put while the page scrolls between them. */
-body::before,
+.cap,
 body::after {
   content: '';
   position: fixed;
@@ -274,12 +274,29 @@ body::after {
   background: var(--hatching) var(--canvas);
 }
 
-body::before {
+.cap {
   top: 0;
 }
 
 body::after {
   bottom: 0;
+}
+
+/* iPhone Safari floats its bars over the page, so there the bottom strip only
+   ends the page. It carries the top strip's colour up behind the clock, but
+   only for a plain colour on a real, fixed element. */
+@media (max-width: 1023px) {
+  body::after {
+    content: none;
+  }
+
+  .sections footer {
+    border-bottom-width: 1px;
+  }
+
+  .cap {
+    background: var(--canvas);
+  }
 }
 
 .page {
@@ -1218,7 +1235,7 @@ html:not(.js) .theme-switch {
 
 /* The sidebar comes out beside the sections. */
 @media (min-width: 1024px) {
-  body::before {
+  .cap {
     border-bottom: 1px solid var(--line);
   }
 
@@ -1309,24 +1326,30 @@ html:not(.js) .theme-switch {
     stroke: var(--line);
   }
 
-  /* Lit for about a third of its cycle, with the wide stroke as its halo. */
-  .branches .glow {
-    --glow: var(--brand);
-
-    fill: var(--glow);
-    stroke: var(--glow);
-    stroke-opacity: 0.25;
-    stroke-width: 5;
+  /* Only beside the hero: they go dark once there is something to read. */
+  .glows {
+    visibility: hidden;
     opacity: 0;
-    animation: breathe 12s ease-in-out infinite;
+    transition:
+      opacity 600ms,
+      visibility 600ms;
   }
 
-  .branches .pass {
-    --glow: var(--success);
+  #site-nav:has(li:first-child [aria-current]) ~ .branches .glows {
+    visibility: visible;
+    opacity: 0.7;
   }
 
-  .branches .bug {
-    --glow: var(--fail);
+  /* Lit for about a quarter of its cycle, with the wide stroke as its halo.
+     Three cycles make a round of the colours, which change while it is dark. */
+  .branches .glow {
+    stroke-opacity: 0.2;
+    stroke-width: 4;
+    opacity: 0;
+    animation:
+      breathe var(--pace) ease-in-out var(--start) infinite,
+      recolour calc(3 * var(--pace)) step-end calc(var(--start) - var(--turn) * var(--pace))
+        infinite;
   }
 
   .theme-switch button {
@@ -1334,14 +1357,32 @@ html:not(.js) .theme-switch {
   }
 }
 
+@keyframes recolour {
+  0%,
+  100% {
+    fill: var(--brand);
+    stroke: var(--brand);
+  }
+
+  33.3333% {
+    fill: var(--success);
+    stroke: var(--success);
+  }
+
+  66.6667% {
+    fill: var(--fail);
+    stroke: var(--fail);
+  }
+}
+
 @keyframes breathe {
   0%,
-  36%,
+  26%,
   100% {
     opacity: 0;
   }
 
-  18% {
+  13% {
     opacity: 1;
   }
 }
