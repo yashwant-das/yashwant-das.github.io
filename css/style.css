@@ -387,16 +387,10 @@ footer::before {
   gap: 10px;
   min-width: 0;
   min-height: 54px;
-  padding-left: 12px;
+  padding-left: 20px;
   font-family: var(--font-serif);
   font-size: var(--text-heading);
   line-height: 28px;
-}
-
-/* As tall as the menu button at the other end of the bar. */
-.brand img {
-  width: 36px;
-  height: 36px;
 }
 
 .menu-button {
@@ -1129,6 +1123,32 @@ html:not(.js) .theme-switch {
   border-top: 1px solid var(--line);
 }
 
+/* The mark: initials on a plate, with two more behind it in the colours of the
+   test-run bar. The brand's padding centres the front plate over the line down
+   the menu. */
+.mark {
+  flex: none;
+  width: 34px;
+  height: 26px;
+}
+
+.mark-plate {
+  fill: var(--well-core);
+  stroke: var(--brand);
+}
+
+.mark-plate.near {
+  stroke: color-mix(in srgb, var(--success) 80%, var(--panel));
+}
+
+.mark-plate.far {
+  stroke: color-mix(in srgb, var(--fail) 60%, var(--panel));
+}
+
+.mark-letters {
+  fill: var(--ink);
+}
+
 /* ==========================================================================
    Wider sheets
    ========================================================================== */
@@ -1242,12 +1262,7 @@ html:not(.js) .theme-switch {
   .brand {
     flex: none;
     min-height: 0;
-    padding: 16px 16px 0;
-  }
-
-  .brand img {
-    width: 28px;
-    height: 28px;
+    padding: 16px 16px 0 20px;
   }
 
   .js .menu-button {
@@ -1294,8 +1309,40 @@ html:not(.js) .theme-switch {
     stroke: var(--line);
   }
 
+  /* Lit for about a third of its cycle, with the wide stroke as its halo. */
+  .branches .glow {
+    --glow: var(--brand);
+
+    fill: var(--glow);
+    stroke: var(--glow);
+    stroke-opacity: 0.25;
+    stroke-width: 5;
+    opacity: 0;
+    animation: breathe 12s ease-in-out infinite;
+  }
+
+  .branches .pass {
+    --glow: var(--success);
+  }
+
+  .branches .bug {
+    --glow: var(--fail);
+  }
+
   .theme-switch button {
     height: 40px;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  36%,
+  100% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
   }
 }
 
@@ -1312,7 +1359,8 @@ html:not(.js) .theme-switch {
     display: none;
   }
 
-  .flow {
+  .flow,
+  .branches .glow {
     animation: none;
   }
 }

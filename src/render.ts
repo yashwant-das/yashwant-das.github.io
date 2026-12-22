@@ -34,6 +34,12 @@ const ARROW = `${line('arrow', 12, 'M2.5 9.5l7-7M4 2.5h5.5V8')}${NEW_TAB}`;
 const CHECK = line('check', 12, 'M1.5 6.5l3 3 6-7');
 const MENU_ICON = line('icon-menu', 16, 'M1 3h14M1 8h14M1 13h14');
 
+// The site's mark: the initials on a plate with two more behind it, like the
+// core of the hero's diagram. The letters are outlines of Lilex Regular.
+// public/favicon.svg is the plain version for small sizes.
+const MARK =
+  '<svg class="mark" id="mark" viewBox="0 0 34 26" aria-hidden="true" focusable="false"><path class="mark-plate far" d="M6.5 6.5h27v19h-27z"/><path class="mark-plate near" d="M3.5 3.5h27v19h-27z"/><path class="mark-plate" d="M.5.5h27v19H.5z"/><path class="mark-letters" d="M9.61 14.75L9.61 11.02L6.33 5.25L7.64 5.25L9 7.73L10.16 9.89L10.21 9.89L11.39 7.73L12.75 5.25L14.03 5.25L10.75 11.02L10.75 14.75zM15.56 5.25L18.21 5.25Q19.95 5.25 20.81 6.45Q21.67 7.66 21.67 10Q21.67 12.34 20.81 13.55Q19.95 14.75 18.21 14.75L15.56 14.75zM18.16 13.76Q19.29 13.76 19.87 12.95Q20.46 12.16 20.46 10.73L20.46 9.27Q20.46 7.84 19.87 7.03Q19.29 6.24 18.16 6.24L16.7 6.24L16.7 13.76z"/></svg>';
+
 const THEMES = [
   {
     id: 'light',
@@ -113,11 +119,7 @@ function renderSidebar(data: PortfolioData, visible: Set<SectionId>): string {
   ].join('');
 
   return `<header class="sidebar" id="sidebar">
-    <a class="brand" href="#top">${
-      data.avatar
-        ? `<img src="/${escapeHtml(data.avatar)}" alt="" width="36" height="36" decoding="async" />`
-        : ''
-    }<span>${escapeHtml(data.name)}</span></a>
+    <a class="brand" href="#top">${MARK}<span>${escapeHtml(data.name)}</span></a>
     <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">${MENU_ICON}</button>
     <div class="menu" id="menu">
       <nav id="site-nav" aria-label="Sections"><ul role="list">${links}</ul></nav>
@@ -144,7 +146,14 @@ const BRANCHES = [
   [39, 48, 57, 66],
 ];
 
-// Test branches running down from the menu, purely as decoration.
+// A number from 0 to 1 that looks random but is the same in every build.
+function scatter(seed: number): number {
+  const n = Math.sin(seed * 12.9898) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+// Test branches running down from the menu, purely as decoration. Each node
+// glows now and then in one of the mark's colours, at a pace of its own.
 function renderBranches(): string {
   const height = 1600;
   const x = (branch: number) => branch * 20 + 20.5;
@@ -155,8 +164,16 @@ function renderBranches(): string {
     const end = i === 1 ? `V${y(17)}L${x(0)} ${y(18)}` : `V${height}`;
     return `M${x(i) - 20} ${from}L${x(i)} ${y(first!)}${end}`;
   }).join('');
+  const colours = ['test', 'pass', 'bug'];
   const dots = BRANCHES.flatMap((rows, i) =>
-    rows.map((row) => `<circle cx="${x(i)}" cy="${y(row)}" r="2.5"/>`)
+    rows.map((row) => {
+      const seed = i * 100 + row + 1;
+      const at = `cx="${x(i)}" cy="${y(row)}" r="2.5"`;
+      const colour = colours[Math.floor(scatter(seed) * 3)];
+      const pace = 9 + scatter(seed + 0.3) * 8;
+      const start = scatter(seed + 0.6) * pace;
+      return `<circle ${at}/><circle class="glow ${colour}" ${at} style="animation-duration:${pace.toFixed(1)}s;animation-delay:-${start.toFixed(1)}s"/>`;
+    })
   ).join('');
   return `<div class="branches" aria-hidden="true"><svg width="180" height="${height}" viewBox="0 0 180 ${height}" focusable="false"><path d="M0.5 0V${height}${lines}"/>${dots}</svg></div>`;
 }
@@ -275,7 +292,7 @@ function renderBrands(data: PortfolioData, icon: IconResolver): string {
       }</li>`;
     })
     .join('');
-  return section('brands', 'Tested for', `<ul class="cells brands" role="list">${tiles}</ul>`);
+  return section('brands', 'Clients', `<ul class="cells brands" role="list">${tiles}</ul>`);
 }
 
 function clientsOf(data: PortfolioData) {

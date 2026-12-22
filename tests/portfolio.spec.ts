@@ -48,9 +48,7 @@ test.describe('Portfolio', () => {
     await expect(page.locator('.hero-role')).toContainText(content.role);
     if (content.location) await expect(page.locator('.hero-role')).toContainText(content.location);
     await expect(page.locator('.brand')).toHaveText(content.name);
-    if (content.avatar) {
-      await expect(page.locator('.brand img')).toHaveAttribute('src', `/${content.avatar}`);
-    }
+    await expect(page.locator('.brand #mark')).toBeVisible();
     await expect(page.locator('.hero .btn')).toHaveText([/LinkedIn/, /GitHub/]);
     // Buttons to a profile lead with its logo; those on cards end in an arrow.
     for (const btn of await page.locator('.btn').all()) {
@@ -142,6 +140,34 @@ test.describe('Portfolio', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(flow).toHaveCSS('animation-name', 'none');
     await expect(page.locator('.diagram-wide .flights')).toBeHidden();
+  });
+
+  test('lets the sidebar nodes glow, but not for reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const glow = page.locator('.branches .glow');
+    for (const colour of ['test', 'pass', 'bug']) {
+      expect(await page.locator(`.branches .glow.${colour}`).count()).toBeGreaterThan(5);
+    }
+    await expect(glow.first()).toHaveCSS('animation-name', 'breathe');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(glow.first()).toHaveCSS('animation-name', 'none');
+    await expect(glow.first()).toHaveCSS('opacity', '0');
+  });
+
+  test('lines the mark up with the menu', async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const offset = await page.evaluate(() => {
+        const mark = document
+          .querySelector('#mark .mark-plate:not(.near, .far)')!
+          .getBoundingClientRect();
+        const sidebar = document.getElementById('sidebar')!.getBoundingClientRect();
+        const nav = getComputedStyle(document.getElementById('site-nav')!);
+        return mark.left + mark.width / 2 - sidebar.left - parseFloat(nav.paddingLeft);
+      });
+      // The panel's 1px border sits outside the menu's padding.
+      expect(Math.abs(offset - 1)).toBeLessThanOrEqual(1);
+    }
   });
 
   // Flex items drop their leading and trailing spaces, so text sitting

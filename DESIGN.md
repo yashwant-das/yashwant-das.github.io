@@ -124,8 +124,9 @@ Layouts inside the sections follow their own width: two-column cards and four-co
 
 - **Buttons:** 30px high, or 24px inside a card, with 2px corners and a darker inner bottom edge. A button to a profile leads with that site's 14px logo. A ↗ ends the links to one project, model or article. On hover a 1px ring, 2px away, replaces that edge: blue for the primary button and menu links, grey for the rest.
 - **Keyboard focus:** a 3px blue ring, 2px away, or 3px inside anything that fills its cell.
-- **Portrait:** 28px in the sidebar; 36px in the bar below 1024px, to match the menu button.
-- **Sidebar menu:** nodes on a branch, the current one ringed in blue with its label on the accent. Decorative branches run on below it.
+- **Mark:** YD in Lilex, in the text colour, on a blue-edged plate with a green and a red one behind it, stacked like solid pages and each lighter than the last: the stacked evaluation at the centre of the diagram, in the colours of the test-run bar. It sits 26px high beside the name, its front plate centred over the menu's branch, and stays still. Browser tabs and phones get a plain version, white letters on solid blue, that holds up at 16px in both themes.
+- **Portrait:** only in the link preview image and the structured data, not on the page.
+- **Sidebar menu:** nodes on a branch, the current one ringed in blue with its label on the accent. Decorative branches run on below it, their nodes glowing now and then in the mark's blue, green and red, each at its own pace, and still for reduced motion.
 - **Theme switch:** light, dark, system; the pressed one has a grey fill and a blue icon.
 - **Diagram:** a 1000 x 390 drawing. What gets tested travels in as circles to a blue-hatched evaluation at the centre of the QA loop; tests flow in from Generate as blue squares, broken ones go back for repair in amber along a grey line, results flow out as green squares with the odd red triangle for a real bug, named in a small key, and the checks hang below. It sits on a 10px grid that fades at the edges. Phones get a 320px drawing that shrinks to fit but never grows, so its text stays at or below 13px.
 - **Project card:** a title saying what it does, one sentence, one result beside a tick, the stack, and a link.
@@ -133,6 +134,6 @@ Layouts inside the sections follow their own width: two-column cards and four-co
 
 ## Don'ts
 
-- No shadows, large corners or photographs beyond the portrait.
+- No shadows, large corners or photographs.
 - No colour outside the tokens.
 - No logos, artwork or image files from delta.dev or zed.dev.

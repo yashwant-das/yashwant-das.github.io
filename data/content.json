@@ -14,12 +14,12 @@
   "location": "Bengaluru (IST)",
   "avatar": "assets/avatars/avatar.webp",
   "headline": "Agentic QA engineering",
-  "statement": "I evaluate AI agents, RAG apps and models, and use agents to write, run and repair tests. Built on 12+ years of testing apps for every screen.",
-  "description": "Yashwant Das is a lead QA engineer and test automation architect in Bengaluru, working on agentic QA: evaluating AI agents, RAG apps and models, and using agents to write, run and repair tests.",
+  "statement": "I evaluate AI agents, RAG apps and models, and use agents to write, run and repair tests. Backed by 12+ years of testing apps on phones, TVs and consoles.",
+  "description": "Lead QA engineer in Bengaluru working on agentic QA: evaluating AI agents, RAG apps and models, and using agents to write, run and repair tests.",
   "intros": {
-    "work": "Six open-source projects: evals, agents, APIs and load.",
+    "work": "A few of my open-source projects: evals, agents, APIs and load.",
     "models": "Small open models I trained, with measured results.",
-    "toolbox": "What I reach for, by job.",
+    "toolbox": "What I reach for, by task.",
     "contact": "LinkedIn is the best way to reach me."
   },
   "diagram": {
@@ -80,7 +80,7 @@
     },
     {
       "title": "Let agents test mobile apps",
-      "description": "They write, run and fix tests from Markdown scenarios, on iOS and Android.",
+      "description": "Coding agents write, run and fix tests from Markdown scenarios, on iOS and Android.",
       "result": "Finds locators in the running app",
       "code": "https://github.com/yashwant-das/ai-js-appium-mcp",
       "stack": ["Appium", "MCP", "WebdriverIO", "JavaScript"]
@@ -104,7 +104,7 @@
     {
       "title": "Classify banking messages",
       "name": "modernbert-base-banking77",
-      "description": "Sorts messages into 77 intents. Tested on 3,080 messages.",
+      "description": "Sorts messages into 77 topics. Tested on 3,080 messages.",
       "url": "https://huggingface.co/yashwant-das/modernbert-base-banking77",
       "measures": [
         {
@@ -116,7 +116,7 @@
     {
       "title": "Turn questions into SQL",
       "name": "Qwen3.5-0.8B-text-to-sql-sqlite",
-      "description": "Checked by running each query, on 300 questions.",
+      "description": "Correct answers on 300 questions, checked by running each query.",
       "url": "https://huggingface.co/yashwant-das/Qwen3.5-0.8B-text-to-sql-sqlite",
       "measures": [
         {
