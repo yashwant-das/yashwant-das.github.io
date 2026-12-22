@@ -7,21 +7,24 @@ import type { PortfolioData } from '../src/types.ts';
 // never breaks a test that is only checking that data reaches the page.
 const content = JSON.parse(readFileSync('data/content.json', 'utf8')) as PortfolioData;
 
-const brands = (content.brands?.items ?? []).filter((b) => !b.disabled);
-const clients = brands.filter((b) => b.kind === 'client');
+const clients = (content.brands?.items ?? []).filter((b) => !b.disabled && b.kind === 'client');
 const tools = (content.toolbox?.items ?? []).filter((t) => !t.disabled);
 const groups = (content.toolbox?.groups ?? []).filter((g) => tools.some((t) => t.group === g.id));
 const projects = (content.projects ?? []).filter((p) => !p.disabled);
+const models = (content.models ?? []).filter((m) => !m.disabled);
 const articles = (content.articles ?? []).filter((a) => !a.disabled);
 const socials = Object.entries(content.contact.socials ?? {});
 
-const SECTIONS = ['brands', 'work', 'toolbox', 'writing', 'contact'];
+const SECTIONS = ['top', 'work', 'models', 'brands', 'toolbox', 'writing', 'contact'];
 
-// Small and large phones, tablet, laptop and wide desktop.
+// Small and large phones, tablets, both sides of the sidebar's breakpoint,
+// laptop and wide desktop.
 const RESPONSIVE_VIEWPORTS = [
+  { name: 'narrowest phone', width: 320, height: 700 },
   { name: 'phone', width: 360, height: 800 },
   { name: 'large phone', width: 440, height: 956 },
   { name: 'tablet', width: 820, height: 1180 },
+  { name: 'small laptop', width: 1024, height: 768 },
   { name: 'laptop', width: 1366, height: 768 },
   { name: 'wide', width: 1920, height: 1080 },
 ];
@@ -40,41 +43,82 @@ test.describe('Portfolio', () => {
   });
 
   test('renders the hero from content data', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.name);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(content.headline);
     await expect(page.locator('.hero-statement')).toHaveText(content.statement);
     await expect(page.locator('.hero-role')).toContainText(content.role);
-    if (content.location) {
-      await expect(page.locator('.hero-role')).toContainText(content.location);
-    }
+    if (content.location) await expect(page.locator('.hero-role')).toContainText(content.location);
+    await expect(page.locator('.brand')).toHaveText(content.name);
     if (content.avatar) {
-      await expect(page.locator('.hero-avatar')).toHaveAttribute('src', `/${content.avatar}`);
+      await expect(page.locator('.brand img')).toHaveAttribute('src', `/${content.avatar}`);
     }
-    if (content.status) {
-      await expect(page.locator('.status')).toHaveText(content.status);
+    await expect(page.locator('.hero .btn')).toHaveText([/LinkedIn/, /GitHub/]);
+  });
+
+  // The drawing is hidden from screen readers, which read the same facts as lists.
+  test('gives the diagram to screen readers as lists', async ({ page }) => {
+    const d = content.diagram!;
+    await expect(page.locator('#diagram-sources li')).toHaveText(d.sources.map((s) => s.name));
+    await expect(page.locator('#diagram-steps li')).toHaveText(d.loop.steps);
+    await expect(page.locator('#diagram-checks li')).toHaveText(d.checks);
+    await expect(page.locator('.diagram')).toContainText(d.outcome);
+    for (const svg of await page.locator('.diagram svg').all()) {
+      await expect(svg).toHaveAttribute('aria-hidden', 'true');
     }
   });
 
-  // The lede breaks between its two sentences in every browser, and a
-  // one-letter word ("I") is never left at the end of a line.
-  for (const width of [360, 1440]) {
-    test(`breaks the hero lede between its sentences at ${width}px`, async ({ page }) => {
+  for (const width of [320, 390, 760, 1024, 1440]) {
+    test(`draws the diagram in full at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.reload();
-      const lede = await page.evaluate(() => {
-        const top = (el: Element) => Math.round(el.getClientRects()[0]!.top);
-        const role = document.querySelector('.hero-role')!;
-        const statement = document.querySelector('.hero-statement')!;
-        const lastRoleLine = Math.max(...[...role.getClientRects()].map((r) => Math.round(r.top)));
-        return {
-          statementOnNewLine: top(statement) > lastRoleLine,
-          text: statement.textContent ?? '',
-        };
+      await page.evaluate(() => document.fonts.ready);
+      const d = content.diagram!;
+      const drawing = page.locator('.diagram svg:visible');
+      await expect(drawing).toHaveCount(1);
+      const words = (await drawing.locator('text').allTextContents()).join(' ');
+      for (const label of [
+        ...d.sources.map((s) => s.name),
+        ...d.loop.steps,
+        ...d.checks,
+        d.loop.label,
+        d.loop.retry,
+        d.outcome,
+      ]) {
+        expect(words).toContain(label);
+      }
+
+      // Every label keeps inside its box, clear of the other labels, and legible.
+      const problems = await drawing.evaluate((svg) => {
+        const found: string[] = [];
+        const texts = [...svg.querySelectorAll('text')];
+        const rects = texts.map((t) => t.getBoundingClientRect());
+        const edge = svg.getBoundingClientRect();
+        texts.forEach((t, i) => {
+          const r = rects[i]!;
+          const around = t.parentElement!.matches('.box, .frame-tag')
+            ? t.parentElement!.querySelector('rect')!.getBoundingClientRect()
+            : edge;
+          if (r.left < around.left || r.right > around.right) found.push(`${t.textContent} spills`);
+          const scale = edge.width / (svg as SVGSVGElement).viewBox.baseVal.width;
+          if (parseFloat(getComputedStyle(t).fontSize) * scale < 10)
+            found.push(`${t.textContent} is too small`);
+          rects.slice(i + 1).forEach((o, k) => {
+            const across = Math.min(r.right, o.right) - Math.max(r.left, o.left);
+            const down = Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top);
+            if (across > 0 && down > 2)
+              found.push(`${t.textContent} overlaps ${texts[i + 1 + k]!.textContent}`);
+          });
+        });
+        return found;
       });
-      expect(lede.statementOnNewLine).toBe(true);
-      expect(lede.text).not.toMatch(/(^|\s)\S /);
+      expect(problems).toEqual([]);
     });
   }
+
+  test('keeps the diagram still for reduced motion', async ({ page }) => {
+    const flights = page.locator('.diagram-wide .flights');
+    await expect(flights).toHaveCSS('display', 'inline');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(flights).toHaveCSS('display', 'none');
+  });
 
   // Flex items drop their leading and trailing spaces, so text sitting
   // directly in a flex link ("View" + " on GitHub") would run together.
@@ -108,231 +152,157 @@ test.describe('Portfolio', () => {
   });
 
   test('shows client logos at one height', async ({ page }) => {
-    const tiles = page.locator('#brands .brand');
+    const tiles = page.locator('#brands li');
     await expect(tiles).toHaveCount(clients.length);
     for (const [i, brand] of clients.entries()) {
       // Logos carry an sr-only name; fallbacks show the name as text.
       await expect(tiles.nth(i)).toContainText(brand.name);
       if (brand.logo) await expect(tiles.nth(i).locator('svg')).toHaveCount(1);
     }
-    // As on cursor.com, every logo shares one height, whatever its shape.
     const heights = await page
       .locator('#brands .brand-logo')
       .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
     expect(new Set(heights).size).toBe(1);
   });
 
-  test('renders the stack from content data', async ({ page }) => {
-    // Current focus leads, one logo per tool, then one panel per group listing
-    // every tool in it. Hidden panels still hold their content; toContainText,
-    // since some logos carry a <style> block in their text.
-    const panels = page.locator('#toolbox [role="tabpanel"]');
-    const focus = tools.filter((t) => t.focus);
-    await expect(panels).toHaveCount(groups.length + (focus.length > 0 ? 1 : 0));
-    const offset = focus.length > 0 ? 1 : 0;
-    if (focus.length > 0) {
-      await expect(panels.first().locator('li')).toContainText(focus.map((t) => t.name));
-      await expect(panels.first().locator('li svg')).toHaveCount(focus.length);
-    }
-    for (const [i, group] of groups.entries()) {
-      await expect(panels.nth(i + offset).locator('li')).toContainText(
-        tools.filter((t) => t.group === group.id).map((t) => t.name)
-      );
-    }
-  });
-
-  test('the work window switches repositories by click and arrow keys', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const tabs = page.locator('#work [role="tab"]');
-    await expect(tabs).toHaveCount(projects.length);
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-
-    const second = projects[1];
-    if (!second) return;
-    await tabs.nth(1).click();
-    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    const panel = page.locator('#work [role="tabpanel"]:visible');
-    await expect(panel).toHaveCount(1);
-    await expect(panel).toContainText(second.description);
-    await expect(panel.locator('a')).toHaveAttribute('href', second.code);
-
-    // Arrow keys move the selection, and focus, along the list.
-    await tabs.nth(1).press('ArrowDown');
-    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.nth(2)).toBeFocused();
-    await tabs.nth(2).press('Home');
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-  });
-
-  test('the stack window lists current focus and every group', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const tabs = page.locator('#toolbox [role="tab"] .window-tab-title');
-    await expect(tabs).toHaveText(['Current focus', ...groups.map((g) => g.label)]);
-    const lastGroup = groups[groups.length - 1];
-    if (!lastGroup) return;
-    await page.locator('#toolbox [role="tab"]').last().click();
-    await expect(page.locator('#toolbox [role="tabpanel"]:visible li')).toHaveText(
-      tools.filter((t) => t.group === lastGroup.id).map((t) => t.name)
+  test('lists every tool in the stack by group', async ({ page }) => {
+    await expect(page.locator('#toolbox dt')).toHaveText(groups.map((g) => g.label));
+    await expect(page.locator('#toolbox dd')).toHaveText(
+      groups.map((g) =>
+        tools
+          .filter((t) => t.group === g.id)
+          .map((t) => t.name)
+          .join(', ')
+      )
     );
   });
 
-  test('shows the platforms tested on in the hero', async ({ page }) => {
-    await expect(page.locator('.hero .platform-list li')).toHaveText(
-      (content.surfaces ?? []).map((s) => s.name)
-    );
-  });
-
-  // Icons are centred on the capital letters and wordmarks stand on the
-  // baseline at cap height, so the row reads as one line of type.
-  test('sets platform icons and wordmarks in line with the text', async ({ page }) => {
-    await page.evaluate(() => document.fonts.ready);
-    const misses = await page.evaluate(() => {
-      const font = getComputedStyle(document.querySelector('.platform-list')!).fontFamily;
-      const ctx = document.createElement('canvas').getContext('2d')!;
-      ctx.font = `400 1400px ${font}`;
-      const cap = ctx.measureText('H').actualBoundingBoxAscent / 100;
-      // A zero-size inline-block sits on the baseline; borrow the label's.
-      const marker = document.createElement('i');
-      marker.style.cssText = 'display:inline-block;width:0;height:0';
-      document.querySelector('.platforms-label')!.append(marker);
-      const labelBaseline = marker.getBoundingClientRect().top;
-      marker.remove();
-      const found: string[] = [];
-      document.querySelectorAll<HTMLElement>('.platform-list li').forEach((li) => {
-        const svg = li.querySelector<SVGSVGElement>('svg');
-        if (!svg || li.getBoundingClientRect().top > labelBaseline) return;
-        const name = li.textContent?.trim();
-        if (svg.closest('.platform-wordmark')) {
-          const box = svg.getBoundingClientRect();
-          const off = Math.max(Math.abs(box.bottom - labelBaseline), Math.abs(box.height - cap));
-          if (off > 0.5) found.push(`${name}: wordmark off by ${off.toFixed(2)}px`);
-        } else {
-          const art = svg.getBBox();
-          const m = svg.getScreenCTM()!;
-          const mid = m.f + (art.y + art.height / 2) * m.d;
-          const off = Math.abs(mid - (labelBaseline - cap / 2));
-          if (off > 0.5) found.push(`${name}: icon off by ${off.toFixed(2)}px`);
-        }
-      });
-      return found;
-    });
-    expect(misses).toEqual([]);
-  });
-
-  test('lists selected work with external links and stacks', async ({ page }) => {
-    const panels = page.locator('#work [role="tabpanel"]');
-    await expect(panels).toHaveCount(projects.length);
+  test('lists selected work with results, stacks and external links', async ({ page }) => {
+    const cards = page.locator('#work .card');
+    await expect(cards).toHaveCount(projects.length);
     for (const [i, project] of projects.entries()) {
-      const panel = panels.nth(i);
-      await expect(panel).toContainText(project.title);
-      await expect(panel).toContainText(project.description);
-      for (const name of project.stack ?? []) await expect(panel).toContainText(name);
-      const link = panel.locator('a');
+      const card = cards.nth(i);
+      await expect(card.getByRole('heading')).toHaveText(project.title);
+      await expect(card).toContainText(project.description);
+      if (project.result) await expect(card.locator('.result')).toHaveText(project.result);
+      if (project.stack) {
+        await expect(card.locator('.card-stack')).toHaveText(project.stack.join(', '));
+      }
+      const link = card.getByRole('link');
       await expect(link).toHaveAttribute('href', project.code);
-      await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
   });
 
-  test('keeps the windows on a phone, with tabs across the top', async ({ page }) => {
-    // iPhone 16 Pro Max.
-    await page.setViewportSize({ width: 440, height: 956 });
-    await page.reload();
-    const list = page.locator('#work [role="tablist"]');
-    const tabs = page.locator('#work [role="tab"]');
-    await expect(page.locator('#work .window')).toBeVisible();
-    await expect(list).toHaveAttribute('aria-orientation', 'horizontal');
-
-    // Every tab is a full touch target, laid out in one row.
-    const first = await tabs.first().boundingBox();
-    const second = await tabs.nth(1).boundingBox();
-    expect(first?.height).toBeGreaterThanOrEqual(44);
-    expect(second?.y).toBe(first?.y);
-
-    // Tapping a tab off the edge scrolls it into view and swaps the pane.
-    const last = projects[projects.length - 1];
-    if (!last) return;
-    await tabs.last().click();
-    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.last()).toBeInViewport();
-    await expect(page.locator('#work [role="tabpanel"]:visible')).toContainText(last.description);
-
-    // Left and right arrows move along the row.
-    await tabs.last().press('ArrowRight');
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-    await tabs.first().press('ArrowLeft');
-    await expect(tabs.last()).toBeFocused();
-
-    // Switching panels never changes the window's height.
-    const height = (await page.locator('#work .window').boundingBox())?.height;
-    await tabs.nth(1).click();
-    expect((await page.locator('#work .window').boundingBox())?.height).toBe(height);
+  test('shows each model with its measured results', async ({ page }) => {
+    const cards = page.locator('#models .card');
+    await expect(cards).toHaveCount(models.length);
+    for (const [i, model] of models.entries()) {
+      const card = cards.nth(i);
+      await expect(card.getByRole('link')).toHaveAttribute('href', model.url);
+      await expect(card.locator('.stat')).toHaveText(model.result);
+      await expect(card.locator('dt')).toHaveText(model.measures.map((m) => m.label));
+      await expect(card.locator('dd')).toHaveText(model.measures.map((m) => `${m.value}%`));
+      // Each bar is as long as its number says.
+      const shares = await card.locator('.track').evaluateAll((tracks) =>
+        tracks.map((t) => {
+          const bar = t.firstElementChild!.getBoundingClientRect().width;
+          return (100 * bar) / t.clientWidth;
+        })
+      );
+      for (const [j, m] of model.measures.entries()) {
+        expect(Math.abs(shares[j]! - m.value)).toBeLessThan(0.5);
+      }
+    }
   });
 
   test('lists articles with external links', async ({ page }) => {
-    const cards = page.locator('#writing .row');
-    await expect(cards).toHaveCount(articles.length);
+    const rows = page.locator('#writing .row');
+    await expect(rows).toHaveCount(articles.length);
     for (const [i, article] of articles.entries()) {
-      await expect(cards.nth(i)).toHaveAttribute('href', article.url);
-      await expect(cards.nth(i)).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(cards.nth(i)).toContainText(article.title);
+      await expect(rows.nth(i)).toHaveAttribute('href', article.url);
+      await expect(rows.nth(i)).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(rows.nth(i)).toContainText(article.title);
     }
   });
 
-  test('ends with contact: every social profile, LinkedIn first, and no email', async ({
-    page,
-  }) => {
-    await expect(page.locator('#social-list .btn-primary')).toHaveText(/LinkedIn/);
-    await expect(page.locator('a[href^="mailto:"], .copy-email')).toHaveCount(0);
+  test('ends with contact: LinkedIn first, every profile, and no email', async ({ page }) => {
+    await expect(page.locator('#contact .btn-primary')).toHaveText(/LinkedIn/);
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+    expect(await page.content()).not.toMatch(/[\w.+-]+@[\w-]+\.(com|in|org|net)\b/);
+    await expect(page.locator('#social-list a')).toHaveCount(socials.length);
     for (const [label, url] of socials) {
       const link = page.locator(`#social-list a[href="${url}"]`);
       await expect(link).toContainText(label);
-      await expect(link.locator('svg').first()).toBeVisible();
+      await expect(link.locator('svg')).toBeVisible();
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    }
-    // The hero's social buttons lead with a logo.
-    const heroLinks = page.locator('#contact a');
-    for (const link of await heroLinks.all()) {
-      await expect(link.locator('svg').first()).toBeVisible();
     }
   });
 
   test('marks the nav link for the section in view', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     const current = page.locator('#site-nav a[aria-current]');
-    // The hero and the client band have no link, so nothing is marked there.
-    await expect(current).toHaveCount(0);
-    const link = page.locator('#site-nav a[href="#work"]');
-    await link.click();
-    await expect(link).toHaveAttribute('aria-current', 'true');
-    await page.evaluate(() => {
-      const band = document.getElementById('brands')!.getBoundingClientRect();
-      window.scrollBy({
-        top: band.top + band.height / 2 - innerHeight * 0.47,
-        behavior: 'instant',
-      });
+    await expect(current).toHaveText('Home');
+    for (const id of ['toolbox', 'work']) {
+      const link = page.locator(`#site-nav a[href="#${id}"]`);
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'true');
+      await expect(current).toHaveCount(1);
+    }
+  });
+
+  test('keeps the sidebar in view on a wide window', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('#menu-button')).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 2000, behavior: 'instant' }));
+    await expect(page.locator('#site-nav')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.theme-switch')).toBeInViewport({ ratio: 1 });
+  });
+
+  test('reaches every menu item and the theme switch on a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 320 });
+    const last = page.locator('.theme-switch button').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+  });
+
+  test('opens and closes the menu on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const button = page.locator('#menu-button');
+    const nav = page.locator('#site-nav');
+    await expect(nav).toBeHidden();
+
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav).toBeVisible();
+
+    // Escape closes it and returns to the button.
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await expect(button).toBeFocused();
+
+    // Following a link closes it, and the section lands clear of the bar.
+    await button.click();
+    await nav.getByRole('link', { name: 'Stack' }).click();
+    await expect(nav).toBeHidden();
+    await expect(page.locator('#toolbox-title')).toBeInViewport({ ratio: 1 });
+
+    // A click elsewhere closes it too.
+    await button.click();
+    await page.mouse.click(195, 800);
+    await expect(nav).toBeHidden();
+  });
+
+  test('keeps the section links reachable without JavaScript', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
     });
-    await expect(current).toHaveCount(0);
-    await page.locator('#site-nav a[href="#toolbox"]').click();
-    await expect(current).toHaveText('Stack');
-  });
-
-  test('marks the selected window tab beyond its faint fill', async ({ page }) => {
-    const weights = await page
-      .locator('#work .window-tab-title')
-      .evaluateAll((titles) => titles.map((t) => getComputedStyle(t).fontWeight));
-    expect(weights[0]).toBe('600');
-    expect(new Set(weights.slice(1))).toEqual(new Set(['400']));
-  });
-
-  test('fades the phone tab row at the ends with more tabs', async ({ page }) => {
-    await page.setViewportSize({ width: 393, height: 852 });
-    await page.reload();
-    const list = page.locator('#work [role="tablist"]');
-    await expect(list).toHaveAttribute('data-more', 'end');
-    await list.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
-    await expect(list).toHaveAttribute('data-more', 'start');
-    const mask = await list.evaluate((el) => getComputedStyle(el).maskImage);
-    expect(mask).toContain('linear-gradient');
+    const page = await context.newPage();
+    await page.goto(baseURL!);
+    await expect(page.locator('#menu-button')).toBeHidden();
+    await expect(page.locator('#site-nav a').last()).toBeVisible();
+    await context.close();
   });
 
   test('describes the page for link previews', async ({ page }) => {
@@ -347,103 +317,93 @@ test.describe('Portfolio', () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  test('follows the system theme and toggles, remembering the choice', async ({ page }) => {
+  test('follows the system theme until one is chosen, and can go back', async ({ page }) => {
     const html = page.locator('html');
-    const toggle = page.locator('#theme-toggle');
+    const choice = (name: string) =>
+      page.getByRole('group', { name: 'Theme' }).getByRole('button', { name });
 
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
-
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(choice('System')).toHaveAttribute('aria-pressed', 'true');
 
-    await toggle.click();
+    // A choice survives a reload, even against the system setting.
+    await choice('Dark').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
-    await expect(toggle).toHaveAttribute('aria-label', 'Switch to light theme');
-
-    // The choice survives a reload, even against the system setting.
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(choice('Dark')).toHaveAttribute('aria-pressed', 'true');
+    await expect(choice('System')).toHaveAttribute('aria-pressed', 'false');
 
-    await toggle.click();
+    await choice('System').click();
     await expect(html).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark');
   });
 
   for (const theme of ['dark', 'light'] as const) {
-    test(`has no detectable accessibility issues in ${theme} theme`, async ({ page }) => {
-      await useTheme(page, theme);
-      await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      const results = await new AxeBuilder({ page }).analyze();
-      expect(results.violations).toEqual([]);
-    });
+    for (const width of [390, 1440]) {
+      test(`has no detectable accessibility issues in ${theme} at ${width}px`, async ({ page }) => {
+        await useTheme(page, theme);
+        await page.setViewportSize({ width, height: 900 });
+        await page.reload();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        if (width < 1024) await page.locator('#menu-button').click();
+        // Let the menu's colours finish fading before they are measured.
+        await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
   }
 
-  // Screen-reader names: each repo link says which repo, every link that
-  // opens a new tab says so, and a window tab is just its name.
-  test('names links and tabs clearly for screen readers', async ({ page }) => {
-    // Panels other than the open one are hidden, so include hidden links;
-    // that also counts the aria-hidden arrow, which the pattern allows.
+  // Each repo link says which repo, and every link that opens a new tab says so.
+  test('names links clearly for screen readers', async ({ page }) => {
     for (const p of projects) {
-      const name = new RegExp(`^View ${p.title} on GitHub\\W*\\(opens in a new tab\\)$`);
-      await expect(page.getByRole('link', { name, includeHidden: true })).toHaveCount(1);
+      const name = `View ${p.code.split('/').pop()} on GitHub (opens in a new tab)`;
+      await expect(page.getByRole('link', { name, exact: true })).toHaveCount(1);
     }
-    const external = page.locator('a[target="_blank"]');
-    const names = await external.evaluateAll((links) => links.map((a) => a.textContent ?? ''));
+    const names = await page
+      .locator('a[target="_blank"]')
+      .evaluateAll((links) => links.map((a) => a.textContent ?? ''));
     expect(names.every((n) => n.includes('(opens in a new tab)'))).toBe(true);
-    await expect(page.getByRole('tab', { name: projects[0]!.title, exact: true })).toHaveCount(1);
   });
 
-  // The narrowest phones (and 400% zoom) keep the section links; the name
-  // tucks away instead, still read out.
-  test('keeps the section links on the narrowest phones', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 700 });
-    await page.reload();
-    await expect(page.locator('#site-nav a')).toHaveCount(3);
-    for (const link of await page.locator('#site-nav a').all()) await expect(link).toBeVisible();
-    await expect(page.getByRole('link', { name: content.name })).toHaveCount(1);
-  });
-
-  // A small phone, a phone, and a large phone in landscape, all under the
-  // 640px phone sizes.
-  for (const width of [360, 393, 600]) {
+  // Phones, a large phone in landscape, and a tablet: every size with the menu
+  // behind its button.
+  for (const width of [360, 393, 600, 820]) {
     test(`gives every link and button a 44px touch target at ${width}px`, async ({ page }) => {
-      // Apple's minimum. A tap 21px either side of a control's centre must still
-      // land on it, which counts invisible hit areas as well as the visible box.
       await page.setViewportSize({ width, height: 852 });
       await page.reload();
-      const misses = await page.evaluate(async () => {
-        const found: string[] = [];
-        const controls = [...document.querySelectorAll<HTMLElement>('a, button')].filter(
-          // Inactive window panels stay laid out on a phone but invisible.
-          (el) =>
-            !el.classList.contains('skip-link') && el.checkVisibility({ visibilityProperty: true })
-        );
-        for (const el of controls) {
-          el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-          await new Promise((r) => requestAnimationFrame(r));
-          const r = el.getBoundingClientRect();
-          const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-          for (const [dx, dy] of [
-            [0, -21],
-            [0, 21],
-            [-21, 0],
-            [21, 0],
-          ] as const) {
-            const hit = document.elementFromPoint(x + dx, y + dy);
-            if (!hit || !el.contains(hit)) {
-              found.push(
-                `${el.textContent?.trim() || el.getAttribute('aria-label')} (${dx}, ${dy})`
-              );
+      // Apple's minimum. A tap 21px either side of a control's centre must still
+      // land on it, which counts invisible hit areas as well as the visible box.
+      const misses = (selector: string) =>
+        page.locator(selector).evaluateAll(async (controls) => {
+          const found: string[] = [];
+          for (const el of controls.filter((c) => c.checkVisibility())) {
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+            await new Promise((r) => requestAnimationFrame(r));
+            const r = el.getBoundingClientRect();
+            const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+            for (const [dx, dy] of [
+              [0, -21],
+              [0, 21],
+              [-21, 0],
+              [21, 0],
+            ] as const) {
+              const hit = document.elementFromPoint(x + dx, y + dy);
+              if (hit && el.contains(hit)) continue;
+              found.push(`${el.textContent || el.getAttribute('aria-label')} (${dx}, ${dy})`);
               break;
             }
           }
-        }
-        return found;
-      });
-      expect(misses).toEqual([]);
+          return found;
+        });
+      expect(await misses('main :is(a, button)')).toEqual([]);
+      // The open menu covers part of the page, so its controls are checked apart.
+      await page.locator('#menu-button').click();
+      expect(await misses('#sidebar :is(a, button)')).toEqual([]);
     });
   }
 
@@ -458,67 +418,32 @@ test.describe('Portfolio', () => {
     });
   }
 
-  // The windows run off their panels on purpose, so a page-overflow check
-  // can't see text cut off at the panel's edge. Includes the iPad widths.
-  for (const width of [360, 768, 820, 1024, 1180, 1366, 1920]) {
-    test(`keeps every window's text inside its panel at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.reload();
-      const clipped = await page.evaluate(() => {
-        const found: string[] = [];
-        document.querySelectorAll<HTMLElement>('.feature-media').forEach((media) => {
-          const edge = media.getBoundingClientRect().right;
-          media.querySelectorAll<HTMLElement>('.window-panel').forEach((panel) => {
-            const wasHidden = panel.hidden;
-            panel.hidden = false;
-            panel.querySelectorAll('.doc :is(h3, p, li, a)').forEach((el) => {
-              const over = el.getBoundingClientRect().right - edge;
-              if (over > 0.5) found.push(`${panel.id}: ${el.textContent?.trim()} (${over}px)`);
-            });
-            panel.hidden = wasHidden;
-          });
-        });
-        return found;
-      });
-      expect(clipped).toEqual([]);
-    });
-  }
-
-  // WCAG 1.4.4: text-only zoom (Safari, Firefox) at 200% must lose nothing,
-  // though the window keeps its fixed height. Each document scrolls instead.
-  test('keeps every window document reachable at 200% text size', async ({ page }) => {
+  // WCAG 1.4.4: text at 200% must lose nothing.
+  test('fits the page at 200% text size', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.reload();
-    const unreachable = await page.evaluate(() => {
+    const cut = await page.evaluate(() => {
       const root = document.documentElement;
-      const sizes = [
-        '--text-caption',
-        '--text-ui',
-        '--text-ui-label',
-        '--text-doc-title',
-        '--text-sm',
+      const steps = [
+        'display',
+        'stat',
+        'title',
+        'heading',
+        'lead',
+        'base',
+        'button',
+        'label',
+        'nav',
       ];
-      for (const token of sizes) {
+      for (const step of steps) {
+        const token = `--text-${step}`;
         const px = parseFloat(getComputedStyle(root).getPropertyValue(token));
         root.style.setProperty(token, `${px * 2}px`);
       }
-      const found: string[] = [];
-      document.querySelectorAll<HTMLElement>('.window').forEach((win) => {
-        const panels = [...win.querySelectorAll<HTMLElement>('.window-panel')];
-        const shown = panels.find((p) => !p.hidden);
-        for (const panel of panels) {
-          panels.forEach((p) => (p.hidden = p !== panel));
-          panel.scrollTop = panel.scrollHeight;
-          const last = [...panel.querySelectorAll<HTMLElement>('.doc > *')].at(-1);
-          const over = last
-            ? last.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom
-            : 0;
-          if (over > 0.5) found.push(`${panel.id} (${over}px)`);
-        }
-        panels.forEach((p) => (p.hidden = p !== shown));
-      });
-      return found;
+      const edge = document.querySelector('.sheet')!.getBoundingClientRect().right;
+      return [...document.querySelectorAll('.sheet :is(h1, h2, h3, p, li, a, dt, dd)')]
+        .filter((el) => el.getBoundingClientRect().right > edge + 0.5)
+        .map((el) => el.textContent?.trim());
     });
-    expect(unreachable).toEqual([]);
+    expect(cut).toEqual([]);
   });
 });

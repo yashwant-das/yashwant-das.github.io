@@ -1,59 +1,54 @@
 import { handleError } from './utils.ts';
 
-// The theme follows the system setting until the toggle is used; that choice
-// is remembered, and the inline script in index.html applies it before first
-// paint.
+// The theme switch offers light, dark and system. System is the default and
+// follows the device; a light or dark choice is remembered, and the inline
+// script in index.html applies it before first paint.
 type Theme = 'light' | 'dark';
+type Choice = Theme | 'system';
 
 const STORAGE_KEY = 'yd-theme';
 
 const root = document.documentElement;
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-function currentTheme(): Theme {
-  return root.dataset.theme === 'dark' ? 'dark' : 'light';
-}
-
-function savedTheme(): Theme | null {
+function savedChoice(): Choice {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : null;
+    return value === 'light' || value === 'dark' ? value : 'system';
   } catch {
-    return null;
+    return 'system';
   }
 }
 
-function applyTheme(theme: Theme) {
-  root.dataset.theme = theme;
-  const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
-
-  const toggle = document.getElementById('theme-toggle');
-  toggle?.setAttribute(
-    'aria-label',
-    theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
-  );
-}
-
-function saveTheme(theme: Theme) {
+function saveChoice(choice: Choice) {
   try {
-    localStorage.setItem(STORAGE_KEY, theme);
+    if (choice === 'system') localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, choice);
   } catch (err) {
     handleError(err, 'Failed to save theme preference');
   }
 }
 
-export function initTheme() {
-  applyTheme(currentTheme());
-
-  // Track the system setting until the visitor picks a theme themselves.
-  systemDark.addEventListener('change', (event) => {
-    if (!savedTheme()) applyTheme(event.matches ? 'dark' : 'light');
+function applyChoice(choice: Choice) {
+  root.dataset.theme = choice === 'system' ? (systemDark.matches ? 'dark' : 'light') : choice;
+  const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+  document.querySelectorAll<HTMLElement>('[data-theme-choice]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === choice));
   });
+}
 
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    saveTheme(next);
+export function initTheme() {
+  let choice = savedChoice();
+  applyChoice(choice);
+
+  systemDark.addEventListener('change', () => applyChoice(choice));
+
+  document.querySelectorAll<HTMLElement>('[data-theme-choice]').forEach((button) => {
+    button.addEventListener('click', () => {
+      choice = button.dataset.themeChoice as Choice;
+      applyChoice(choice);
+      saveChoice(choice);
+    });
   });
 }

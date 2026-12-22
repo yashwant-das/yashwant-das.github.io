@@ -4,10 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="theme-color" content="#fbf8f8" />
     <!-- Apply the saved or system theme before first paint so the page never flashes. -->
     <script>
       (function () {
+        // The menu only collapses when there is a script to open it.
+        document.documentElement.classList.add('js');
         var theme;
         try {
           theme = localStorage.getItem('yd-theme');
@@ -17,7 +19,7 @@
         }
         if (theme === 'dark') {
           document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#14120b';
+          document.querySelector('meta[name="theme-color"]').content = '#060709';
         }
       })();
     </script>

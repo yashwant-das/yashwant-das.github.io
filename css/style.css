@@ -1,74 +1,31 @@
-@import '@fontsource-variable/geist/index.css';
+@import '@fontsource/ibm-plex-serif/latin-400.css';
+@import '@fontsource/ia-writer-quattro/latin-400.css';
+@import '@fontsource/ia-writer-quattro/latin-400-italic.css';
+@import '@fontsource/lilex/latin-400.css';
 
 /* ==========================================================================
    Tokens
-   After cursor.com: a warm-cream or warm-dark canvas that follows the system
-   setting, filled surfaces instead of borders, pill buttons, display type at
-   weight 400, and orange kept for text links and the mark. Greys are solid
-   tokens chosen to pass WCAG AA on every surface they sit on.
+   The base is delta.dev's own page, measured in the browser at 1440px and
+   390px in both themes: colours, type sizes, line heights and spacing.
    ========================================================================== */
 
-/* Metric-matched fallback so the Geist swap doesn't shift the layout. */
-@font-face {
-  font-family: 'Geist Fallback';
-  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
-  size-adjust: 102.9%;
-  ascent-override: 97.7%;
-  descent-override: 28.7%;
-  line-gap-override: 0%;
-}
-
 :root {
-  /* Geist stands in for CursorGothic: of the open faces, the closest in width,
-     x-height and cap height. */
-  --font: 'Geist Variable', 'Geist Fallback', system-ui, 'Helvetica Neue', Arial, sans-serif;
-  /* The feature windows' documents use the system face, as Cursor's product UI does. */
-  --font-product: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'IBM Plex Serif', ui-serif, Georgia, serif;
+  --font-body: 'iA Writer Quattro', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Lilex', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /*
-   * Type scale. Every font-size on the page is one of these steps, matched to
-   * the sizes cursor.com uses.
-   * Phones get Apple's iOS text styles: Large Title (34px) for the closing,
-   * Title 1 (28px) for the hero, Title 2 (22px) for titles, Title 3 (20px),
-   * Body (17px), Subheadline (15px), Footnote (13px), Caption 1 (12px) and
-   * Caption 2 (11px), the smallest. From 640px up, the sizes follow cursor.com.
-   *   display    the closing "Get in touch." (cursor.com's "Try Cursor now.")
-   *   headline   the hero block (cursor.com's hero, 26px)
-   *   title      section and feature-block titles (22px)
-   *   doc-title  the heading of a window's document (20px, bold)
-   *   base       body text, the hero and feature descriptions, row titles, buttons
-   *   sm         nav, secondary text, lists
-   *   caption    repo names, footnotes, window text
-   *   ui         secondary lines inside the feature windows
-   *   ui-label   uppercase labels inside the feature windows
-   */
-  --text-display: 34px;
-  --text-headline: 28px;
+  /* Type scale. Every font-size on the page is one of these steps. */
+  --text-display: 36px;
+  --text-stat: 36px;
   --text-title: 22px;
-  --text-doc-title: 20px;
-  --text-base: 17px;
-  --text-sm: 15px;
-  --text-caption: 13px;
-  --text-ui: 12px;
-  --text-ui-label: 11px;
+  --text-heading: 18px;
+  --text-lead: 16px;
+  --text-base: 14px;
+  --text-button: 12.5px;
+  --text-label: 12px;
+  --text-nav: 11px;
 
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-
-  --leading-display: 1.1;
-  --leading-headline: 1.25;
-  --leading-title: 1.3;
-  --leading-snug: 1.4;
-  --leading-normal: 1.5;
-  --leading-doc: 1.55;
-
-  --tracking-display: -0.03em;
-  --tracking-headline: -0.0125em;
-  --tracking-title: -0.005em;
-
-  /* Spacing, on a 4px grid. Every margin, padding and gap uses a step. */
+  /* Spacing, on a 4px grid. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -77,100 +34,90 @@
   --space-6: 24px;
   --space-7: 32px;
   --space-8: 48px;
-  --space-9: 64px;
-  --space-10: 96px;
 
-  /* As on cursor.com: content up to 1300px wide, 20px from the window's edge
-     at every size. */
-  --page-width: 1300px;
-  --gutter: var(--space-5);
-  --section-space: var(--space-9);
-  --header-height: 52px;
-  --icon-size: 16px;
-
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-pill: 9999px;
-  --radius-window: 10px;
-
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --page-width: 1200px;
+  --edge: 16px; /* The hatched frame around everything. */
+  --gutter: 0px; /* The hatched strip either side of the sections. */
+  --inset: 16px; /* From a section's border to its text. */
+  --bar-height: 56px;
+  --radius: 2px;
   --fast: 150ms;
 
-  /* Light: warm cream */
-  --canvas: #f7f7f4;
-  --surface: #f2f1ed;
-  --surface-hover: #ebeae5;
-  --fill: #e6e5e0;
-  --fill-hover: #dcdbd5;
-  --line: rgba(38, 37, 30, 0.1);
-  /* cursor.com's card edge: the ink at 2.5%, barely there, in both themes. */
-  --hairline: color-mix(in oklab, var(--ink) 2.5%, transparent);
-  --ink: #26251e;
-  --ink-hover: #3b3a31;
-  --muted: #66655e;
-  --on-ink: #f7f7f4;
-  --logo: var(--ink);
-
-  /* Feature windows, measured from cursor.com. */
-  --media: #d9d5cf;
-  /* A flat wash over the wallpaper: none in light, a dimming one in dark. */
-  --media-veil: transparent;
-  --window-chrome: #f2f1ed;
-  --window-editor: #f7f7f4;
-  --window-hover: rgba(38, 37, 30, 0.04);
-  --window-side: 208px;
-  --shadow-window:
-    0 28px 70px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--line);
-
-  --primary: #f54e00;
-  --link: #b83a00;
-  --success: #1f8a65;
-  --selection: rgba(245, 78, 0, 0.16);
+  --canvas: #fbf8f8;
+  --hatch: #f3eeed;
+  --panel: #fafcfd;
+  --subtle: #f3f5f7;
+  --selected: #d8dbdd;
+  --line: #ced1d3;
+  --line-soft: #d8dbdd;
+  --ink: #212427;
+  --muted: #585b5e;
+  --accent: #ba3822;
+  --accent-edge: rgb(106 33 22 / 0.5);
+  --on-accent: #fafcfd;
+  --brand: #d5442c;
+  --focus: #ba3822;
+  --button: rgb(255 242 240 / 0.6);
+  --button-text: #9c311f;
+  --button-line: #ced1d3;
+  --button-edge: rgb(212 66 43 / 0.1);
+  --small-button: rgb(249 251 253 / 0.5);
+  --small-text: #3f4345;
+  --token: #ffe2db;
+  /* The diagram's surfaces. */
+  --well-top: #fafcfd;
+  --well-end: #f3f5f7;
+  --well-frame: #fafcfd;
+  --well-box: #fafcfd;
+  --well-core: #f3f5f7;
+  --node: #fafcfd;
+  --success: #168c28;
+  --block: #2b2e31;
+  --blue: #5171d7;
 
   color-scheme: light;
 }
 
-@media (min-width: 640px) {
+:root[data-theme='dark'] {
+  --canvas: #060709;
+  --hatch: #101214;
+  --panel: #101315;
+  --subtle: #0c0f11;
+  --selected: #212427;
+  --line: #222528;
+  --line-soft: #202325;
+  --ink: #dde0e2;
+  --muted: #a2a6a9;
+  --focus: #f5725b;
+  --button: rgb(215 67 47 / 0.15);
+  --button-text: #ffe2db;
+  --button-line: rgb(89 89 93 / 0.3);
+  --small-button: transparent;
+  --small-text: #dde0e2;
+  --token: rgb(255 165 148 / 0.12);
+  --well-top: #0c0f11;
+  --well-end: #070a0c;
+  --well-frame: #0c0f11;
+  --well-box: #0f1214;
+  --well-core: #070a0c;
+  --node: #060709;
+  --success: #7bd979;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
   :root {
-    --section-space: var(--space-10);
-    --text-display: 56px;
-    --text-headline: 26px;
-    --text-base: 16px;
-    --text-sm: 14px;
+    --text-display: 44.8px;
+    --inset: 24px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --text-display: 72px;
+    --gutter: 16px;
+    --inset: 32px;
   }
-}
-
-/* Dark: warm near-black, not grey. */
-:root[data-theme='dark'] {
-  --canvas: #14120b;
-  --surface: #1b1913;
-  --surface-hover: #221f19;
-  --fill: #26241e;
-  --fill-hover: #302e27;
-  --line: rgba(237, 236, 236, 0.1);
-  --ink: #edecec;
-  --ink-hover: #d7d5cf;
-  --muted: #9a988f;
-  --on-ink: #14120b;
-  --logo: var(--ink);
-
-  --media: #4a443b;
-  --media-veil: rgba(20, 18, 11, 0.68);
-  --window-chrome: #14120b;
-  --window-editor: #1b1913;
-  --window-hover: rgba(237, 236, 236, 0.04);
-
-  --link: #f54e00;
-  --success: #3fb68b;
-  --selection: rgba(245, 78, 0, 0.28);
-
-  color-scheme: dark;
 }
 
 /* ==========================================================================
@@ -184,49 +131,61 @@
 }
 
 html {
+  --hatching: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 3px);
+
+  background: var(--canvas);
+  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + var(--space-6));
 }
 
 body {
   margin: 0;
-  background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--text-base);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-normal);
+  background: var(--hatching) var(--canvas);
+  font: 400 var(--text-base) / 1.625 var(--font-body);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: var(--selection);
-}
-
-html {
-  accent-color: var(--primary);
-  caret-color: var(--primary);
-  scrollbar-color: var(--fill-hover) var(--canvas);
 }
 
 h1,
 h2,
+h3,
 p,
-ol,
 ul,
+ol,
 dl,
-dd {
+dd,
+figure {
   margin: 0;
+  padding: 0;
 }
 
-ol,
-ul {
-  padding: 0;
+ul,
+ol {
   list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: var(--text-title);
+  line-height: 1.5;
+}
+
+h3 {
+  font-size: var(--text-heading);
+  line-height: 28px;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -240,50 +199,42 @@ svg {
 }
 
 button {
-  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--token);
 }
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
-}
-
-/* Holds the tool logos' symbols. Not display: none, which would stop masks
-   and gradients inside the symbols from painting in Safari and Firefox. */
-.icon-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
 }
 
 .skip-link {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 100;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: var(--text-sm);
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 30;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
   transform: translateY(-200%);
 }
 
@@ -291,1088 +242,1010 @@ button {
   transform: none;
 }
 
-.container {
-  width: 100%;
-  max-width: calc(var(--page-width) + var(--gutter) * 2);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.arrow {
-  display: inline-block;
-  margin-left: var(--space-1);
-  transition: transform var(--fast) var(--ease);
+.arrow,
+.check {
+  flex: none;
+  width: 10px;
+  height: 10px;
 }
 
 /* ==========================================================================
-   Buttons and links
+   Page: a hatched frame, a sidebar and one ruled column of sections
    ========================================================================== */
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  height: 44px;
-  padding: 0 var(--space-5);
-  border: 0;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-base);
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--fast) var(--ease);
+/* The frame's top and bottom stay put while the page scrolls between them. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  height: var(--edge);
+  background: var(--hatching) var(--canvas);
 }
 
-/* Primary: an ink inversion. */
-.btn-primary {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
-.btn-primary:hover {
-  background: var(--ink-hover);
-}
-
-.btn-secondary {
-  background: var(--fill);
-  color: var(--ink);
-}
-
-.btn-secondary:hover {
-  background: var(--fill-hover);
-}
-
-.btn-icon svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-/* ==========================================================================
-   Header
-   ========================================================================== */
-
-.site-header {
-  position: sticky;
+body::before {
   top: 0;
-  z-index: 10;
-  background: var(--canvas);
 }
 
-.header-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--space-6);
-  height: var(--header-height);
+body::after {
+  bottom: 0;
 }
 
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-self: start;
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
+.page {
+  padding: var(--edge);
 }
 
-.wordmark-mark {
-  width: 20px;
-  height: 20px;
-  color: var(--ink);
-}
-
-.site-nav {
-  display: flex;
-  gap: var(--space-7);
-  font-size: var(--text-sm);
-}
-
-/* As on cursor.com: nav links in ink, fading to 75% on hover. */
-.site-nav a {
-  color: var(--ink);
-  transition: color var(--fast) var(--ease);
-}
-
-.site-nav a:hover {
-  color: color-mix(in oklab, var(--ink) 75%, transparent);
-}
-
-/* The section in view: a quiet underline, so it isn't shown by colour alone. */
-.site-nav a[aria-current] {
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-}
-
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  justify-self: end;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    color var(--fast) var(--ease),
-    background-color var(--fast) var(--ease);
-}
-
-.theme-toggle:hover {
-  color: var(--ink);
-  background: var(--fill);
-}
-
-.theme-toggle svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Show the icon for the theme you'd switch to. */
-.icon-sun,
-:root[data-theme='dark'] .icon-moon {
-  display: none;
-}
-
-:root[data-theme='dark'] .icon-sun {
-  display: block;
-}
-
-/* Phone: the nav sits beside the toggle, and below 640px the toggle is a full
-   44px touch target. */
-@media (max-width: 559px) {
-  .header-inner {
-    grid-template-columns: 1fr auto auto;
-    gap: var(--space-2);
-  }
-
-  .site-nav {
-    gap: var(--space-4);
-  }
-}
-
-@media (max-width: 639px) {
-  .theme-toggle {
-    width: 44px;
-    height: 44px;
-    margin-right: calc(var(--space-3) * -1);
-  }
-}
-
-/* The narrowest phones (and 400% zoom) can't fit the name beside the section
-   links, so the name tucks away: the mark stays as the home link, screen
-   readers still hear the name, and the hero shows it right below. */
-@media (max-width: 389px) {
-  .wordmark-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-/* Phone: every link is at least a 44px touch target, Apple's minimum. The
-   small ones (nav, the name, text links) get an invisible hit area centred on
-   them, so the text stays exactly where it is. */
-@media (max-width: 639px) {
-  .site-nav a,
-  .wordmark,
-  .text-link {
-    position: relative;
-  }
-
-  .site-nav a::after,
-  .wordmark::after,
-  .text-link::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
-  }
-}
-
-/* ==========================================================================
-   Hero
-   The name is the one large thing on the page. Role and place open the lede
-   in ink and the statement follows in grey, as one two-tone paragraph.
-   ========================================================================== */
-
-.hero {
-  padding-top: var(--space-9);
-}
-
-@media (min-width: 640px) {
-  .hero {
-    padding-top: var(--space-10);
-  }
-}
-
-.hero-avatar {
-  width: var(--space-8);
-  height: var(--space-8);
-  margin-bottom: var(--space-6);
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface);
-}
-
-.hero-text {
-  max-width: 30em;
-  font-size: var(--text-headline);
-  line-height: var(--leading-headline);
-  letter-spacing: var(--tracking-headline);
-}
-
-/* The name is the heading; role and statement read as a paragraph beneath it,
-   at body size. */
-
-.hero-name,
-.hero-lede {
-  font-size: inherit;
-  font-weight: var(--weight-regular);
-  text-wrap: pretty;
-}
-
-.hero-lede {
-  max-width: 36rem;
-  margin-top: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  letter-spacing: normal;
-}
-
-/* The statement starts its own line, so the lede breaks between its two
-   sentences in every browser, not wherever one sentence runs out of room. */
-.hero-statement {
-  display: block;
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.status-dot {
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: 50%;
-  background: var(--success);
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-
-/* Phone: buttons share rows evenly, two to a row. */
-@media (max-width: 559px) {
-  .hero-actions .btn,
-  .closing-actions .btn {
-    flex: 1 1 40%;
-  }
-}
-
-/* Tested on: one quiet line of platforms with their icons. */
-.platforms {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-8);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-}
-
-.platforms-label {
-  color: var(--muted);
-}
-
-/* Baseline, so an item that is only a wordmark (Roku, Apple TV) stands on
-   the same line as its neighbours' text instead of rising to the top. */
-.platform-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-}
-
-/* Everything sits on the text's baseline, so the row lines up with "Tested
-   on". Icons and wordmarks have no baseline of their own, so their bottom
-   edge lands on it; from there they are placed against the capital letters
-   (the cap unit, with a 0.71em fallback measured from Geist), not against the
-   line box, whose descender space would leave them sitting low. */
-.platform-list li {
-  --platform-icon: 14px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-1);
-}
-
-/* An icon is centred on the capitals: lowered by half its overhang. */
-.platform-icon {
-  color: var(--muted);
-  translate: 0 calc((var(--platform-icon) - 0.71em) / 2);
-  translate: 0 calc((var(--platform-icon) - 1cap) / 2);
-}
-
-/* Outline icons (Web, Xbox, Fire TV) get a heavier stroke than elsewhere, so
-   at 14px they carry the same weight as the solid brand logos beside them. */
-.platform-icon svg {
-  width: var(--platform-icon);
-  height: var(--platform-icon);
-  stroke-width: 2.1;
-}
-
-/* A wordmark stands in for part of the name: cap height tall, standing on the
-   baseline like the letters beside it. Like every other logo in the row it is
-   grey, and the names are ink, so the whole line reads at one weight. */
-.platform-wordmark {
-  color: var(--muted);
-}
-
-.platform-wordmark svg {
-  display: block;
-  width: auto;
-  height: 0.71em;
-  height: 1cap;
-}
-
-/*
- * Every filled surface gets cursor.com's hairline: a 1px edge in the ink at
- * 2.5%, drawn on a layer above the fill so it never shifts the layout or
- * catches a click. The avatar is an image, so it takes the line as an inset
- * outline instead.
- */
-.feature,
-.feature-media,
-.brand,
-.row {
+.sheet {
   position: relative;
+  min-width: 0;
+  margin-top: var(--edge);
 }
 
-.feature::before,
-.feature-media::before,
-.brand::before,
-.row::before {
+.sections {
+  padding: 0 var(--gutter);
+}
+
+main > section,
+footer {
+  position: relative;
+  border: solid var(--line);
+  border-width: 0 1px;
+  background: var(--panel);
+}
+
+main {
+  container: sheet / inline-size;
+}
+
+main > section {
+  scroll-margin-top: calc(var(--bar-height) + 2 * var(--edge) + 6px);
+}
+
+/* The hatched band between sections runs the full width of the column, and
+   the sections' side rules carry on through it. */
+.section::before,
+footer::before {
+  content: '';
+  display: block;
+  height: 16px;
+  margin: 0 calc(-1px - var(--gutter));
+  border: solid var(--line);
+  border-width: 1px 0;
+  background:
+    linear-gradient(var(--line), var(--line)) var(--gutter) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) calc(100% - var(--gutter)) 0 / 1px 100% no-repeat,
+    var(--hatching) var(--canvas);
+}
+
+/* The colour rail across the top. */
+.stripe {
+  position: sticky;
+  top: calc(var(--bar-height) + 2 * var(--edge));
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 3fr 2fr 3fr;
+  height: 6px;
+  border: solid var(--line);
+  border-width: 0 1px;
+}
+
+.stripe span:nth-child(1) {
+  background: var(--brand);
+}
+
+.stripe span:nth-child(2) {
+  background: var(--block);
+}
+
+.stripe span:nth-child(3) {
+  background: var(--blue);
+}
+
+/* --- Sidebar --- */
+
+.sidebar {
+  position: sticky;
+  top: var(--edge);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: var(--bar-height);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* Hides the page as it scrolls behind the bar on a small window. */
+.sidebar::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border: 1px solid var(--hairline);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.hero-avatar {
-  outline: 1px solid var(--hairline);
-  outline-offset: -1px;
-}
-
-/* ==========================================================================
-   Sections
-   ========================================================================== */
-
-.section {
-  padding-top: var(--section-space);
-}
-
-.section-title {
-  margin-bottom: var(--space-6);
-  font-size: var(--text-title);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-title);
-}
-
-/* ==========================================================================
-   Tested for: a cursor.com logo band. A small centred caption over one row
-   of filled tiles, logos in full ink, every logo one height and centred.
-   ========================================================================== */
-
-.section-brands {
-  text-align: center;
-}
-
-.brands-title {
-  margin-bottom: var(--space-5);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-normal);
-}
-
-.brand-row {
-  --logo-height: 22px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-@media (min-width: 560px) {
-  .brand-row {
-    --logo-height: 26px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .brand-row {
-    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  }
+  inset: calc(-1px - var(--edge));
+  z-index: -1;
+  background:
+    linear-gradient(var(--panel), var(--panel)) center / calc(100% - 2 * var(--edge) - 2px)
+      calc(100% - 2 * var(--edge) - 2px) no-repeat,
+    linear-gradient(var(--line), var(--line)) center / calc(100% - 2 * var(--edge))
+      calc(100% - 2 * var(--edge)) no-repeat,
+    var(--hatching) var(--canvas);
 }
 
 .brand {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  height: var(--space-9);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--logo);
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 54px;
+  padding-left: 12px;
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  line-height: 28px;
 }
 
-@media (min-width: 560px) {
-  .brand {
-    height: 100px;
+.brand img {
+  width: 28px;
+  height: 28px;
+}
+
+.menu-button {
+  position: relative;
+  display: none;
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  place-items: center;
+}
+
+.js .menu-button {
+  display: grid;
+}
+
+.icon-menu {
+  width: 14px;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: -1px;
+  left: -1px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.js .menu-button[aria-expanded='false'] + .menu {
+  display: none;
+}
+
+/* Without a script the menu can't open, so it stays in view, below the name. */
+html:not(.js) .sidebar {
+  position: static;
+  flex-wrap: wrap;
+  height: auto;
+}
+
+html:not(.js) .sidebar::before {
+  display: none;
+}
+
+html:not(.js) .menu {
+  position: static;
+  width: 100%;
+  border-width: 1px 0 0;
+}
+
+html:not(.js) .theme-switch {
+  display: none;
+}
+
+#site-nav {
+  padding: var(--space-2) var(--space-4) var(--space-2) 34px;
+}
+
+/* A line down the menu's nodes, like commits on a branch. */
+#site-nav li {
+  position: relative;
+}
+
+#site-nav li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line-soft);
+}
+
+#site-nav li:first-child::before {
+  top: 50%;
+}
+
+#site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 16px;
+  font: 400 var(--text-nav) / 16px var(--font-mono);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+#site-nav a::before {
+  content: '';
+  position: absolute;
+  left: -2.5px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--node);
+}
+
+#site-nav a span {
+  padding: 1px 2px;
+  border-radius: 2px;
+  transition: background-color var(--fast);
+}
+
+#site-nav a:hover span {
+  background: var(--selected);
+}
+
+#site-nav a[aria-current]::before {
+  left: -4.5px;
+  width: 10px;
+  height: 10px;
+  border-color: var(--brand);
+}
+
+#site-nav a[aria-current] span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.branches {
+  display: none;
+}
+
+.theme-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.theme-switch button {
+  display: grid;
+  height: 44px;
+  color: var(--muted);
+  place-items: center;
+  transition: background-color var(--fast);
+}
+
+.theme-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.theme-switch button:hover {
+  background: var(--subtle);
+}
+
+.theme-switch button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--brand);
+}
+
+.theme-switch button:focus-visible {
+  outline-offset: -4px;
+}
+
+.theme-switch svg {
+  width: 14px;
+}
+
+/* ==========================================================================
+   Pieces
+   ========================================================================== */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--button-line);
+  border-radius: var(--radius);
+  background: var(--button);
+  box-shadow: inset 0 -2px var(--button-edge);
+  color: var(--button-text);
+  font-size: var(--text-button);
+  line-height: 1.5;
+  transition: border-color var(--fast);
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 -2px var(--accent-edge);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  border-color: var(--brand);
+  background: color-mix(in oklab, var(--accent) 92%, #000);
+}
+
+.card .btn {
+  min-height: 24px;
+  padding: 0 6px;
+  border-color: var(--line);
+  background: var(--small-button);
+  box-shadow: inset 0 -1px var(--button-edge);
+  color: var(--small-text);
+}
+
+.card .btn:hover {
+  border-color: var(--accent);
+}
+
+.btn .arrow {
+  width: 8px;
+  height: 8px;
+}
+
+/* On touch screens these keep their size but take taps from 44px around. */
+@media (max-width: 1023.98px) {
+  .btn::after,
+  .menu-button::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  .menu-button::after {
+    inset: 50% -5px auto;
   }
 }
 
-/* One height for every logo; the inline aspect ratio sets the width. A
-   wordmark wider than its tile is capped and drawn smaller, still centred. */
-.brand-logo {
-  display: block;
-  height: var(--logo-height);
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  gap: 14px;
+  margin-top: var(--space-4);
+}
+
+/* --- Hero --- */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--inset);
+  overflow: hidden;
+  text-align: center;
+}
+
+.hero-role {
+  position: relative;
   max-width: 100%;
+  margin-bottom: 1.5px;
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-style: italic;
+  line-height: 16px;
+  text-wrap: balance;
+}
+
+/* The rule the role line sits on. */
+.hero-role::before,
+.hero-role::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 100vw;
+  border-top: 1px solid var(--line-soft);
+}
+
+.hero-role::before {
+  right: 100%;
+}
+
+.hero-role::after {
+  left: 100%;
+}
+
+.hero h1 {
+  margin: 4px 0 10px;
+  font-size: var(--text-display);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.hero-statement {
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 24px;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* --- Diagram ---
+   Drawn in src/diagram.ts, once wide and once for phones. */
+
+.diagram {
+  position: relative;
+  padding: var(--space-6) var(--inset);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(var(--well-top), var(--well-end));
+}
+
+/* The squared paper behind it, fading out towards the edges. */
+.diagram::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-position: center;
+  background-size: 8px 8px;
+  opacity: 0.3;
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+}
+
+.diagram svg {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1;
+}
+
+.diagram text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.diagram-narrow {
+  max-width: 420px;
+}
+
+.diagram-wide {
+  display: none;
+}
+
+.frame {
+  fill: var(--well-frame);
+  stroke: var(--line);
+}
+
+.box rect {
+  fill: var(--well-box);
+  stroke: var(--line);
+}
+
+.frame-tag rect {
+  fill: var(--well-core);
+  stroke: var(--line);
+}
+
+.frame-tag text {
+  fill: var(--muted);
+}
+
+.wire {
+  stroke: var(--line);
+}
+
+.glyph,
+.step {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+
+.step circle {
+  fill: var(--well-frame);
+}
+
+.test {
+  fill: var(--token);
+  stroke: var(--brand);
+}
+
+.pass {
+  stroke: var(--success);
+  stroke-width: 1.6;
+}
+
+.retry-line {
+  stroke: var(--brand);
+}
+
+.core .plate,
+.core .echo {
+  fill: var(--well-core);
+  stroke: var(--brand);
+}
+
+.core .echo {
+  fill: none;
+  stroke-opacity: 0.6;
+}
+
+.core .far {
+  stroke-opacity: 0.35;
+}
+
+.hatch {
+  stroke: var(--line);
+}
+
+.core-tick {
+  stroke: var(--brand);
+  stroke-width: 2.5;
+}
+
+@container sheet (min-width: 780px) {
+  .diagram-wide {
+    display: block;
+  }
+
+  .diagram-narrow {
+    display: none;
+  }
+}
+
+/* --- Section header --- */
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--inset);
+}
+
+.section-head p,
+.closing p {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: 26px;
+}
+
+/* --- Cards: projects and models --- */
+
+.cards {
+  display: grid;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--space-5) var(--inset);
+  border-top: 1px solid var(--line);
+}
+
+.card > p {
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+
+.card > .result {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.result .check {
+  margin-top: 0.45em;
+  color: var(--success);
+}
+
+.card > .card-stack {
+  margin: auto 0 0;
+  padding: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-label);
+  font-style: italic;
+  line-height: 16px;
+}
+
+.card h3 a {
+  position: relative;
+}
+
+.card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
+
+.card h3 .arrow {
+  display: inline-block;
+  margin-left: var(--space-2);
+  color: var(--muted);
+}
+
+.card h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.card > .stat {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--text-stat);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  font: 400 var(--text-label) / 16px var(--font-mono);
+}
+
+.bars > div,
+.bars dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bars dt {
+  flex: none;
+  width: 62px;
+  color: var(--muted);
+}
+
+.bars dd {
+  flex: 1;
+}
+
+.track {
+  flex: 1;
+  height: 12px;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+.now .track span {
+  background: var(--brand);
+}
+
+/* --- Cells: client logos and profiles --- */
+
+.cells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.cells li {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cells li:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+
+.brands li {
+  display: grid;
+  height: 88px;
+  place-items: center;
+}
+
+.brand-logo {
+  height: 22px;
 }
 
 .brand-logo svg {
-  display: block;
   width: 100%;
   height: 100%;
 }
 
-.brand-word {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  text-align: center;
+.profiles a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  transition: background-color var(--fast);
 }
 
-/* ==========================================================================
-   Rows: writing
-   Full-width filled strips, stacked with a small gap. The title leads; the
-   arrow sits quietly to the right.
-   ========================================================================== */
+.profiles a:hover,
+.row:hover {
+  background: var(--subtle);
+}
 
-.rows {
+.profiles a:focus-visible,
+.row:focus-visible {
+  outline-offset: -4px;
+}
+
+.profile-logo svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Stack --- */
+
+.stack > div {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4) var(--inset);
+  border-top: 1px solid var(--line);
 }
+
+.stack dd {
+  color: var(--muted);
+}
+
+/* --- Writing --- */
 
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2) var(--space-6);
-  align-items: start;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  transition: background-color var(--fast) var(--ease);
-}
-
-@media (min-width: 640px) {
-  .row {
-    padding: var(--space-5) var(--space-6);
-  }
-}
-
-.row:hover {
-  background: var(--surface-hover);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--inset);
+  border-top: 1px solid var(--line);
+  transition: background-color var(--fast);
 }
 
 .row-main {
   display: grid;
+  flex: 1;
   gap: var(--space-1);
 }
 
 .row-title {
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  text-wrap: pretty;
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  line-height: 28px;
 }
 
-.row-desc {
+.row-desc,
+.row .arrow {
   color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-}
-
-.row-meta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-}
-
-.row:hover .row-meta {
-  color: var(--ink);
 }
 
 .row:hover .arrow {
-  transform: translate(1px, -1px);
+  color: var(--brand);
 }
 
-/* ==========================================================================
-   Feature blocks, after cursor.com
-   A filled block: two-tone text on one side, and on the other an app window
-   on a tinted panel. The window is the only raised thing on the page, so it
-   alone carries a shadow. On a phone the text sits above the window.
-   ========================================================================== */
-
-.feature {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
-.feature-text {
-  padding: var(--space-4) var(--space-3) 0;
-}
-
-@media (min-width: 768px) {
-  .feature {
-    gap: var(--space-6);
-    padding: var(--space-4);
-  }
-
-  .feature-text {
-    padding: var(--space-4) var(--space-2) 0;
-  }
-}
-
-.feature-title,
-.feature-lede {
-  font-size: var(--text-title);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-title);
-}
-
-/* The title keeps title size; the description beneath it is a paragraph. */
-.feature-lede {
-  max-width: 28rem;
-  margin-top: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  letter-spacing: normal;
-  text-wrap: pretty;
-}
-
-.feature-text .feature-link {
-  margin-top: var(--space-4);
-}
-
-@media (min-width: 1024px) {
-  .feature {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    align-items: center;
-  }
-
-  .feature-text {
-    padding: 0 var(--space-6) 0 var(--space-2);
-  }
-
-  .feature-reverse {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
-
-  .feature-reverse .feature-text {
-    order: 2;
-    padding: 0 var(--space-2) 0 var(--space-6);
-  }
-}
-
-/* The panel the window sits on: a painted wallpaper, as on cursor.com, over
-   the --media tint that shows while it loads. The painting is John Henry
-   Twachtman's "Winter Harmony" (c. 1890-1900, National Gallery of Art, CC0).
-   The Stack panel shows its other side, so the two blocks don't repeat.
-   From 768px the window is cursor.com's size (920 x 600) and, as there, runs
-   off the panel's right edge, which is the block's outer edge. It never runs
-   toward the text: in dark mode its editor pane is the block's own colour and
-   the two would merge. On a phone it sits whole inside the panel. */
-.feature-media {
-  overflow: hidden;
-  padding: var(--space-6) var(--space-3);
-  border-radius: var(--radius-sm);
-  background:
-    linear-gradient(var(--media-veil), var(--media-veil)),
-    url('/assets/wallpaper/winter-harmony.webp') left center / cover no-repeat,
-    var(--media);
-}
-
-.feature-reverse .feature-media {
-  background-position:
-    0 0,
-    right center,
-    0 0;
-}
-
-@media (min-width: 768px) {
-  .feature-media {
-    container: media / inline-size;
-    display: flex;
-    padding: calc(var(--space-8) - var(--space-2)) 0 calc(var(--space-8) - var(--space-2))
-      var(--space-7);
-  }
-}
-
-/* Stack's text sits on the right, and its window's sidebar on the left, so
-   it can run off neither side: as on cursor.com's reversed cards, the window
-   sits whole inside the panel. */
-@media (min-width: 1024px) {
-  .feature-reverse .feature-media {
-    padding-right: var(--space-7);
-  }
-
-  .feature-reverse .window {
-    width: 100%;
-  }
-}
-
-/* ==========================================================================
-   Window: an app frame with a tab-list sidebar and an editor pane
-   ========================================================================== */
-
-.window {
-  width: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-window);
-  background: var(--window-chrome);
-  box-shadow: var(--shadow-window);
-  /* As in Cursor's product UI: the system face throughout, 12px chrome
-     (title, tabs, breadcrumb, sidebar) and 11px secondary lines. */
-  font-family: var(--font-product);
-  font-size: var(--text-ui);
-  line-height: var(--leading-snug);
-}
-
-/* cursor.com's window: 920px wide, capped so it never runs more than 192px
-   past the panel. */
-@media (min-width: 768px) {
-  .window {
-    flex: none;
-    width: clamp(100%, 920px, calc(100% + var(--space-10) * 2));
-  }
-}
-
-.window-bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: 28px;
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--line);
-}
-
-.window-dots {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.window-dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--fill-hover);
-}
-
-.window-name {
-  color: var(--muted);
-}
-
-.window-body {
-  display: grid;
-  grid-template-columns: var(--window-side) minmax(0, 1fr);
-  height: 572px;
-}
-
-.window-side {
-  overflow-y: auto;
-  padding: var(--space-3) var(--space-2);
-  border-right: 1px solid var(--line);
-}
-
-.window-label {
-  display: flex;
-  gap: var(--space-2);
-  padding: 0 var(--space-2) var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-ui-label);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.window-tabs {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.window-tab {
-  display: grid;
-  gap: 0;
-  width: 100%;
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--fast) var(--ease);
-}
-
-.window-tab:hover {
-  background: var(--window-hover);
-}
-
-/* The fill is too faint to mark the state alone (about 1.1:1 against the
-   window), so the title also turns semibold: a cue as strong as the text. */
-.window-tab[aria-selected='true'] {
-  background: var(--fill);
-}
-
-.window-tab[aria-selected='true'] .window-tab-title {
-  font-weight: var(--weight-semibold);
-}
-
-.window-tab-title,
-.window-tab-sub {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.window-tab-sub {
-  color: var(--muted);
-  font-size: var(--text-ui-label);
-}
-
-/* A compact tab: the title with a count on the right, on one line. */
-.window-tab:has(.window-tab-count) {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-}
-
-.window-tab-count {
-  color: var(--muted);
-  font-size: var(--text-ui-label);
-}
-
-.window-main {
-  overflow: hidden;
-  background: var(--window-editor);
-}
-
-/* The window has a fixed height, so a document that outgrows it (at large
-   text sizes) scrolls inside its panel, as in an editor. The panel is
-   focusable, so the arrow keys scroll it too. */
-.window-panel {
-  height: 100%;
-  overflow-y: auto;
-}
-
-/* The window can run off its panel, where the panel's own ring would lose its
-   right edge, so the ring goes around the document, which always fits. */
-.window-panel:focus-visible {
-  outline: none;
-}
-
-.window-panel:focus-visible .doc {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-
-.editor-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--line);
-  background: var(--window-chrome);
-}
-
-.editor-tab {
-  padding: var(--space-2) var(--space-3);
-  border-right: 1px solid var(--line);
-  background: var(--window-editor);
-  margin-bottom: -1px;
-}
-
-.editor-crumb {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  color: var(--muted);
-  font-size: var(--text-ui);
-}
-
-/* The README pane: a small document, set like Cursor's plan view. */
-.doc {
-  max-width: 36rem;
-  padding: var(--space-5) var(--space-9) var(--space-6);
-  font-family: var(--font-product);
-  font-size: var(--text-caption);
-  line-height: var(--leading-doc);
-}
-
-/* The window runs off the panel, so the document wraps inside the part left
-   visible: the panel's width (100cqw, the window's left edge to the panel's
-   right) less the sidebar. Where that is narrow, the margins tighten. */
-@container media (min-width: 0) {
-  .doc {
-    max-width: min(36rem, 100cqw - var(--window-side));
-  }
-}
-
-@container media (max-width: 799px) {
-  .doc {
-    padding-inline: var(--space-7);
-  }
-}
-
-.doc-title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-doc-title);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-doc);
-}
-
-.doc-head {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.doc-tools {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-6);
-  margin-top: var(--space-1);
-}
-
-.doc-tools li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.doc-tool-icon svg {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-/* Scoped to the doc so it beats .text-link, which comes later. */
-.doc .doc-link {
-  margin-top: var(--space-5);
-  font-size: var(--text-caption);
-}
-
-/*
- * Phone: the window keeps its frame but drops to one pane. The sidebar becomes
- * a row of pill tabs across the top that scrolls sideways, each a full 44px
- * touch target. Every panel shares one grid cell, so the window stays the
- * height of its tallest panel and nothing below it moves when a tab changes.
- */
-@media (max-width: 767px) {
-  .window-body {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-  }
-
-  .window-side {
-    padding: 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  /* The count says there are more tabs than fit across. */
-  .window-label {
-    padding: var(--space-3) var(--space-4) 0;
-  }
-
-  .window-tabs {
-    position: relative;
-    display: flex;
-    gap: var(--space-1);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding: var(--space-2);
-    scroll-padding-inline: var(--space-2);
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .window-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Fade an end that has more tabs beyond it (src/main.ts sets data-more),
-     so the row reads as one that scrolls. The mask uses only alpha. */
-  .window-tabs[data-more='end'] {
-    mask-image: linear-gradient(to right, currentColor calc(100% - var(--space-8)), transparent);
-  }
-
-  .window-tabs[data-more='start'] {
-    mask-image: linear-gradient(to left, currentColor calc(100% - var(--space-8)), transparent);
-  }
-
-  .window-tabs[data-more='start end'] {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      currentColor var(--space-8),
-      currentColor calc(100% - var(--space-8)),
-      transparent
-    );
-  }
-
-  .window-tab,
-  .window-tab:has(.window-tab-count) {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-2);
-    width: auto;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    scroll-snap-align: start;
-  }
-
-  .window-tab-sub {
-    display: none;
-  }
-
-  /* A hidden semibold copy of the title holds the pill at its selected
-     width, so the row doesn't shift when the selection moves. */
-  .window-tab-title::after {
-    content: attr(data-title);
-    display: block;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    font-weight: var(--weight-semibold);
-  }
-
-  .window-tab-count {
-    font-size: var(--text-caption);
-  }
-
-  .window-main {
-    display: grid;
-  }
-
-  .window-panel {
-    grid-area: 1 / 1;
-  }
-
-  .window-panel[hidden] {
-    display: block;
-    visibility: hidden;
-  }
-
-  .editor-crumb {
-    display: none;
-  }
-
-  .doc {
-    padding: var(--space-5) var(--space-4) var(--space-6);
-  }
-}
-
-/* ==========================================================================
-   Text link: "More on Medium →"
-   ========================================================================== */
-
-.text-link {
-  display: inline-flex;
-  margin-top: var(--space-5);
-  color: var(--link);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-}
-
-.text-link:hover .arrow {
-  transform: translateX(2px);
-}
-
-/* ==========================================================================
-   Closing: one large line and the contact actions, as cursor.com ends with
-   "Try Cursor now." Then a slim filled footer.
-   ========================================================================== */
+/* --- Closing --- */
 
 .closing {
-  padding-block: calc(var(--section-space) * 1.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--inset);
   text-align: center;
 }
 
-.closing-title {
-  font-size: var(--text-display);
-  font-weight: var(--weight-regular);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
-}
-
-.closing-actions {
+/* A line of small print, ruled out to both edges. */
+.small-print {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-7);
-}
-
-.site-footer {
-  padding-block: var(--space-7);
-  background: var(--surface);
-}
-
-.footer-base {
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
   color: var(--muted);
-  font-size: var(--text-caption);
+  font: 400 var(--text-label) / 16px var(--font-mono);
+}
+
+.small-print::before,
+.small-print::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
 }
 
 /* ==========================================================================
-   Motion
+   Wider sheets
    ========================================================================== */
+
+@container sheet (min-width: 640px) {
+  .hero,
+  .closing {
+    padding-block: var(--space-8);
+  }
+
+  .actions {
+    flex-direction: row;
+    gap: var(--space-2);
+  }
+
+  .section-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-7) var(--inset);
+  }
+
+  .section-head .btn {
+    flex: none;
+  }
+
+  /* Hairlines down both sides of the hero. */
+  .hero::before,
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 16px;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .hero::after {
+    right: 16px;
+    left: auto;
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+
+  .cells {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cells li:nth-child(4n + 3) {
+    border-left: 1px solid var(--line);
+  }
+
+  .brands li {
+    height: 108px;
+  }
+
+  .brand-logo {
+    height: 24px;
+  }
+
+  .stack > div {
+    grid-template-columns: 180px 1fr;
+  }
+}
+
+/* The sidebar comes out beside the sections. */
+@media (min-width: 1024px) {
+  body::before {
+    border-bottom: 1px solid var(--line);
+  }
+
+  body::after {
+    border-top: 1px solid var(--line);
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--edge) 0;
+  }
+
+  .sheet {
+    margin: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  main > section {
+    scroll-margin-top: calc(var(--edge) + 6px);
+  }
+
+  .stripe {
+    top: var(--edge);
+  }
+
+  .sidebar {
+    flex-direction: column;
+    align-items: stretch;
+    height: calc(100vh - 2 * var(--edge));
+    border-width: 0 1px;
+    overflow-y: auto;
+  }
+
+  .sidebar::before {
+    display: none;
+  }
+
+  .brand {
+    flex: none;
+    min-height: 0;
+    padding: 16px 16px 0;
+  }
+
+  .js .menu-button {
+    display: none;
+  }
+
+  .menu,
+  .js .menu-button[aria-expanded='false'] + .menu {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    border: 0;
+  }
+
+  #site-nav {
+    padding: 18px 16px 0 34px;
+  }
+
+  #site-nav a {
+    min-height: 26px;
+  }
+
+  .branches {
+    display: block;
+    flex: 1 1 0;
+    min-height: 0;
+    margin-left: 30px;
+    padding-left: 4px;
+    overflow: hidden;
+  }
+
+  .branches svg {
+    overflow: visible;
+  }
+
+  .branches path {
+    fill: none;
+    stroke: var(--line-soft);
+  }
+
+  .branches circle {
+    fill: var(--node);
+    stroke: var(--line);
+  }
+
+  .theme-switch button {
+    height: 40px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
+  * {
+    transition: none !important;
+  }
+
+  .flights {
+    display: none;
   }
 }

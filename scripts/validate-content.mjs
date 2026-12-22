@@ -32,7 +32,7 @@ if (data.toolbox) {
   }
 }
 
-// Project stacks name toolbox items, so every tag on a card is a tool the
+// Project stacks name toolbox items, so every tool on a card is one the
 // Stack section lists.
 const toolNames = new Set((data.toolbox?.items ?? []).map((t) => t.name));
 for (const project of data.projects ?? []) {
@@ -40,15 +40,6 @@ for (const project of data.projects ?? []) {
     if (!toolNames.has(name)) {
       problems.push(`project "${project.title}" lists "${name}", which is not a toolbox item`);
     }
-  }
-}
-
-// A platform's wordmark stands in for the start of its name.
-for (const surface of data.surfaces ?? []) {
-  if (surface.wordmark && !surface.name.startsWith(surface.wordmark)) {
-    problems.push(
-      `platform "${surface.name}" has wordmark "${surface.wordmark}", which does not start its name`
-    );
   }
 }
 

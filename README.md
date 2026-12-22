@@ -2,7 +2,7 @@
 
 [![Deploy](https://github.com/yashwant-das/yashwant-das.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/yashwant-das/yashwant-das.github.io/actions/workflows/deploy.yml)
 
-My personal site: who I am, who I've worked with, what I'm building and what I build it with. It's deliberately not a resume.
+My personal site: agentic QA engineering, the projects and models behind it, who I've worked with and what I use. It's deliberately not a resume.
 
 Built with Vite and TypeScript. The content in `data/content.json` is rendered to static HTML at build time.
 
@@ -18,10 +18,12 @@ npm run validate   # build (with type and content checks), lint, Playwright test
 
 Everything personal lives in `data/content.json`. Your editor autocompletes it from `data/schema.json`, and the build fails if it's invalid.
 
-- **Logos and icons:** set `logo` or `icon` to a [Simple Icons](https://simpleicons.org) slug, or to the name of a single-colour SVG in `src/icons/`.
-- **Toolbox:** each item needs a unique `name` and an `icon`. Add `focus: true` to mark current focus.
+- **Hero and diagram:** edit `headline`, `statement` and `diagram`. The diagram takes four sources, four steps and five checks.
+- **Logos:** set a client's `logo` to a [Simple Icons](https://simpleicons.org) slug, or to the name of a single-colour SVG in `src/icons/`.
+- **Toolbox:** each item needs a unique `name` and a `group`.
 - **Project stacks:** list each project's tools in `stack`, using toolbox item names; the build fails on a name the toolbox doesn't have.
-- **Selected work:** mirror the repositories pinned on GitHub, using each repo's name and description.
+- **Selected work:** mirror the repositories pinned on GitHub, each with a `title` that says what it does and a one-line `result`.
+- **Models:** add Hugging Face models to `models`, with their `measures` in percent.
 - **Writing:** add Medium articles to `articles`.
 - **Hiding a section:** set it to `false` in `visibility`.
 

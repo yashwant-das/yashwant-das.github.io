@@ -5,9 +5,10 @@
 import fs from 'fs';
 import { chromium } from '@playwright/test';
 
-const INK = '#26251e';
-const PAPER = '#edecec';
-const CANVAS = '#f7f7f4';
+// The accent in each theme, and the light canvas, from css/style.css.
+const LIGHT = '#ba3822';
+const DARK = '#f5725b';
+const CANVAS = '#fbf8f8';
 
 // The mark's paths from favicon.svg, without its theme-aware <style>.
 const paths = fs
@@ -27,10 +28,10 @@ function icon(size, fill, inset = 0, background = '') {
 }
 
 const icons = [
-  { file: 'public/favicon.png', svg: icon(64, INK) },
-  { file: 'public/favicon-dark.png', svg: icon(64, PAPER) },
+  { file: 'public/favicon.png', svg: icon(64, LIGHT) },
+  { file: 'public/favicon-dark.png', svg: icon(64, DARK) },
   // iOS rounds the corners and fills transparency with black, so it gets a canvas.
-  { file: 'public/apple-touch-icon.png', svg: icon(180, INK, 0.3, CANVAS) },
+  { file: 'public/apple-touch-icon.png', svg: icon(180, LIGHT, 0.3, CANVAS) },
 ];
 
 const browser = await chromium.launch();
