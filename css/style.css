@@ -6,7 +6,8 @@
 /* ==========================================================================
    Tokens
    The base is delta.dev's own page, measured in the browser at 1440px and
-   390px in both themes: colours, type sizes, line heights and spacing.
+   390px in both themes: greys, type sizes, line heights and spacing. The blues
+   are zed.dev's.
    ========================================================================== */
 
 :root {
@@ -16,7 +17,6 @@
 
   /* Type scale. Every font-size on the page is one of these steps. */
   --text-display: 36px;
-  --text-stat: 36px;
   --text-title: 22px;
   --text-heading: 18px;
   --text-lead: 16px;
@@ -43,8 +43,8 @@
   --radius: 2px;
   --fast: 150ms;
 
-  --canvas: #fbf8f8;
-  --hatch: #f3eeed;
+  --canvas: #f8f9fb;
+  --hatch: #eceff4;
   --panel: #fafcfd;
   --subtle: #f3f5f7;
   --selected: #d8dbdd;
@@ -52,18 +52,21 @@
   --line-soft: #d8dbdd;
   --ink: #212427;
   --muted: #585b5e;
-  --accent: #ba3822;
-  --accent-edge: rgb(106 33 22 / 0.5);
+  --accent: #1348dc;
+  --accent-edge: rgb(5 55 148);
   --on-accent: #fafcfd;
-  --brand: #d5442c;
-  --focus: #ba3822;
-  --button: rgb(255 242 240 / 0.6);
-  --button-text: #9c311f;
-  --button-line: #ced1d3;
-  --button-edge: rgb(212 66 43 / 0.1);
+  --brand: #155dfc;
+  --focus: #2b7fff;
+  --ring: rgb(88 91 94 / 0.3);
+  --button: rgb(38 128 255 / 0.08);
+  --button-hover: rgb(38 128 255 / 0.14);
+  --button-text: #1c398e;
+  --button-line: rgb(44 128 255 / 0.25);
+  --button-edge: rgb(23 87 207 / 0.12);
   --small-button: rgb(249 251 253 / 0.5);
+  --small-hover: rgb(243 245 247 / 0.7);
   --small-text: #3f4345;
-  --token: #ffe2db;
+  --token: #dbeafe;
   /* The diagram's surfaces. */
   --well-top: #fafcfd;
   --well-end: #f3f5f7;
@@ -72,8 +75,8 @@
   --well-core: #f3f5f7;
   --node: #fafcfd;
   --success: #168c28;
-  --block: #2b2e31;
-  --blue: #5171d7;
+  --fail: #d5442c;
+  --repair: #a87400;
 
   color-scheme: light;
 }
@@ -88,13 +91,17 @@
   --line-soft: #202325;
   --ink: #dde0e2;
   --muted: #a2a6a9;
-  --focus: #f5725b;
-  --button: rgb(215 67 47 / 0.15);
-  --button-text: #ffe2db;
-  --button-line: rgb(89 89 93 / 0.3);
-  --small-button: transparent;
+  --brand: #2b7fff;
+  --ring: rgb(162 166 169 / 0.3);
+  --button: rgb(80 162 255 / 0.12);
+  --button-hover: rgb(80 162 255 / 0.18);
+  --button-text: #dbeafe;
+  --button-line: rgb(142 197 255 / 0.2);
+  --button-edge: rgb(117 160 240 / 0.1);
+  --small-button: rgb(128 132 134 / 0.05);
+  --small-hover: #22272a;
   --small-text: #dde0e2;
-  --token: rgb(255 165 148 / 0.12);
+  --token: rgb(80 162 255 / 0.16);
   --well-top: #0c0f11;
   --well-end: #070a0c;
   --well-frame: #0c0f11;
@@ -102,6 +109,8 @@
   --well-core: #070a0c;
   --node: #060709;
   --success: #7bd979;
+  --fail: #f5725b;
+  --repair: #f0b429;
 
   color-scheme: dark;
 }
@@ -208,7 +217,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -319,13 +328,13 @@ footer::before {
     var(--hatching) var(--canvas);
 }
 
-/* The colour rail across the top. */
+/* A test run across the top, in the diagram's colours: tests, passes, a bug. */
 .stripe {
   position: sticky;
   top: calc(var(--bar-height) + 2 * var(--edge));
   z-index: 5;
   display: grid;
-  grid-template-columns: 3fr 2fr 3fr;
+  grid-template-columns: 35fr 60fr 5fr;
   height: 6px;
   border: solid var(--line);
   border-width: 0 1px;
@@ -336,11 +345,11 @@ footer::before {
 }
 
 .stripe span:nth-child(2) {
-  background: var(--block);
+  background: var(--success);
 }
 
 .stripe span:nth-child(3) {
-  background: var(--blue);
+  background: var(--fail);
 }
 
 /* --- Sidebar --- */
@@ -384,9 +393,10 @@ footer::before {
   line-height: 28px;
 }
 
+/* As tall as the menu button at the other end of the bar. */
 .brand img {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
 }
 
 .menu-button {
@@ -489,11 +499,24 @@ html:not(.js) .theme-switch {
 #site-nav a span {
   padding: 1px 2px;
   border-radius: 2px;
-  transition: background-color var(--fast);
 }
 
-#site-nav a:hover span {
-  background: var(--selected);
+/* The rings go around the word, not the whole row. */
+#site-nav a:focus-visible {
+  outline: none;
+}
+
+#site-nav a:focus-visible span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  #site-nav a:hover span {
+    box-shadow:
+      0 0 0 1px var(--panel),
+      0 0 0 2px var(--focus);
+  }
 }
 
 #site-nav a[aria-current]::before {
@@ -540,7 +563,7 @@ html:not(.js) .theme-switch {
 }
 
 .theme-switch button:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -3px;
 }
 
 .theme-switch svg {
@@ -566,11 +589,6 @@ html:not(.js) .theme-switch {
   color: var(--button-text);
   font-size: var(--text-button);
   line-height: 1.5;
-  transition: border-color var(--fast);
-}
-
-.btn:hover {
-  border-color: var(--accent);
 }
 
 .btn-primary {
@@ -578,11 +596,6 @@ html:not(.js) .theme-switch {
   background: var(--accent);
   box-shadow: inset 0 -2px var(--accent-edge);
   color: var(--on-accent);
-}
-
-.btn-primary:hover {
-  border-color: var(--brand);
-  background: color-mix(in oklab, var(--accent) 92%, #000);
 }
 
 .card .btn {
@@ -594,8 +607,37 @@ html:not(.js) .theme-switch {
   color: var(--small-text);
 }
 
-.card .btn:hover {
-  border-color: var(--accent);
+/* On hover a thin ring replaces the button's darker bottom edge. */
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--button-hover);
+    box-shadow:
+      0 0 0 2px var(--panel),
+      0 0 0 3px var(--ring);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--panel),
+      0 0 0 3px var(--focus);
+  }
+
+  .card .btn:hover {
+    background: var(--small-hover);
+  }
+}
+
+@media (min-width: 1024px) {
+  .btn:active {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+.btn svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
 .btn .arrow {
@@ -695,20 +737,6 @@ html:not(.js) .theme-switch {
   background: linear-gradient(var(--well-top), var(--well-end));
 }
 
-/* The squared paper behind it, fading out towards the edges. */
-.diagram::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-position: center;
-  background-size: 8px 8px;
-  opacity: 0.3;
-  mask-image: radial-gradient(closest-side, #000 40%, transparent);
-}
-
 .diagram svg {
   position: relative;
   width: 100%;
@@ -724,8 +752,13 @@ html:not(.js) .theme-switch {
   font-style: italic;
 }
 
+/* Never drawn above its own size, so its text stays just under body size. */
 .diagram-narrow {
-  max-width: 420px;
+  max-width: 320px;
+}
+
+.diagram-narrow text {
+  font-size: 13px;
 }
 
 .diagram-wide {
@@ -747,7 +780,8 @@ html:not(.js) .theme-switch {
   stroke: var(--line);
 }
 
-.frame-tag text {
+.frame-tag text,
+.key text {
   fill: var(--muted);
 }
 
@@ -761,8 +795,30 @@ html:not(.js) .theme-switch {
   stroke-width: 1.2;
 }
 
-.step circle {
-  fill: var(--well-frame);
+.step circle,
+.step path {
+  stroke-width: 1.5;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 0.5;
+  opacity: 0.35;
+}
+
+.grid-strong {
+  stroke-width: 0.75;
+  opacity: 0.8;
+}
+
+.flow {
+  animation: flow var(--flow-time) linear infinite;
+}
+
+@keyframes flow {
+  to {
+    transform: translate(var(--flow));
+  }
 }
 
 .test {
@@ -770,13 +826,21 @@ html:not(.js) .theme-switch {
   stroke: var(--brand);
 }
 
+/* Tinted, but solid enough to hide the line they travel on. */
 .pass {
+  fill: color-mix(in srgb, var(--success) 18%, var(--well-frame));
   stroke: var(--success);
-  stroke-width: 1.6;
 }
 
-.retry-line {
-  stroke: var(--brand);
+.broken {
+  fill: color-mix(in srgb, var(--repair) 24%, var(--well-frame));
+  stroke: var(--repair);
+}
+
+.bug {
+  fill: color-mix(in srgb, var(--fail) 18%, var(--well-frame));
+  stroke: var(--fail);
+  stroke-linejoin: round;
 }
 
 .core .plate,
@@ -795,7 +859,8 @@ html:not(.js) .theme-switch {
 }
 
 .hatch {
-  stroke: var(--line);
+  stroke: var(--brand);
+  opacity: 0.28;
 }
 
 .core-tick {
@@ -868,54 +933,37 @@ html:not(.js) .theme-switch {
   line-height: 16px;
 }
 
-.card h3 a {
-  position: relative;
-}
-
-.card h3 a::after {
-  content: '';
-  position: absolute;
-  inset: -12px 0;
-}
-
-.card h3 .arrow {
-  display: inline-block;
-  margin-left: var(--space-2);
-  color: var(--muted);
-}
-
-.card h3 a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.card > .stat {
-  margin: var(--space-3) 0 var(--space-2);
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: var(--text-stat);
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+.card > .model-name {
+  margin-top: 0;
+  font-size: var(--text-label);
+  font-style: italic;
+  line-height: 16px;
 }
 
 .bars {
   display: grid;
   gap: var(--space-2);
   width: 100%;
+  margin-top: auto;
+  padding: var(--space-4) 0;
   font: 400 var(--text-label) / 16px var(--font-mono);
 }
 
+/* The label and the figure take equal widths, so the bar sits in the middle. */
 .bars > div,
 .bars dd {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
+}
+
+.bars dt,
+.bars .value {
+  flex: none;
+  width: 62px;
 }
 
 .bars dt {
-  flex: none;
-  width: 62px;
   color: var(--muted);
 }
 
@@ -923,21 +971,34 @@ html:not(.js) .theme-switch {
   flex: 1;
 }
 
-.track {
-  flex: 1;
-  height: 12px;
-  border: 1px solid var(--line);
-  background: var(--subtle);
+.bars .value {
+  text-align: right;
 }
 
+.track {
+  display: flex;
+  flex: 1;
+  height: 4px;
+  background: var(--selected);
+}
+
+/* An earlier result is a softer version of the current one. */
 .track span {
-  display: block;
   height: 100%;
-  background: var(--muted);
+  background: color-mix(in oklab, var(--brand) 40%, var(--panel));
 }
 
 .now .track span {
   background: var(--brand);
+}
+
+.now .track .gain {
+  background: var(--success);
+}
+
+/* Darkened a little, so that small text is easy to read. */
+.value .gain {
+  color: color-mix(in oklab, var(--success) 75%, var(--ink));
 }
 
 /* --- Cells: client logos and profiles --- */
@@ -963,7 +1024,8 @@ html:not(.js) .theme-switch {
 }
 
 .brand-logo {
-  height: 22px;
+  height: 18px;
+  color: var(--muted);
 }
 
 .brand-logo svg {
@@ -987,7 +1049,7 @@ html:not(.js) .theme-switch {
 
 .profiles a:focus-visible,
 .row:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -3px;
 }
 
 .profile-logo svg {
@@ -1129,10 +1191,6 @@ html:not(.js) .theme-switch {
     height: 108px;
   }
 
-  .brand-logo {
-    height: 24px;
-  }
-
   .stack > div {
     grid-template-columns: 180px 1fr;
   }
@@ -1185,6 +1243,11 @@ html:not(.js) .theme-switch {
     flex: none;
     min-height: 0;
     padding: 16px 16px 0;
+  }
+
+  .brand img {
+    width: 28px;
+    height: 28px;
   }
 
   .js .menu-button {
@@ -1247,5 +1310,9 @@ html:not(.js) .theme-switch {
 
   .flights {
     display: none;
+  }
+
+  .flow {
+    animation: none;
   }
 }

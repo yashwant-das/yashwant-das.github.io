@@ -28,9 +28,9 @@ const HERO_SOCIALS = ['LinkedIn', 'GitHub'];
 const line = (cls: string, box: number, d: string) =>
   `<svg class="${cls}" viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 
-// Every link that leaves the site (and opens a new tab) ends in this arrow, so
-// it carries the new-tab warning for screen readers.
-const ARROW = `${line('arrow', 12, 'M2.5 9.5l7-7M4 2.5h5.5V8')}<span class="sr-only"> (opens in a new tab)</span>`;
+// Every link that leaves the site opens a new tab, and warns screen readers.
+const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
+const ARROW = `${line('arrow', 12, 'M2.5 9.5l7-7M4 2.5h5.5V8')}${NEW_TAB}`;
 const CHECK = line('check', 12, 'M1.5 6.5l3 3 6-7');
 const MENU_ICON = line('icon-menu', 16, 'M1 3h14M1 8h14M1 13h14');
 
@@ -83,7 +83,15 @@ function external(url: string): string {
   return `href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"`;
 }
 
+// A profile's logo is the one named after its label (Hugging Face -> huggingface).
+function profileLogo(icon: IconResolver, profile: string): string {
+  return decorate(icon(profile.toLowerCase().replace(/\s/g, '')));
+}
+
+// A button to a profile leads with that site's logo. One to a single project or
+// model has no logo, and ends in the arrow instead.
 function button(
+  logo: string,
   label: string,
   url: string,
   { primary = false, context = '' }: { primary?: boolean; context?: string } = {}
@@ -91,7 +99,7 @@ function button(
   const text = context
     ? label.replace(' ', `<span class="sr-only"> ${escapeHtml(context)}</span> `)
     : label;
-  return `<a class="btn${primary ? ' btn-primary' : ''}" ${external(url)}><span>${text}</span>${ARROW}</a>`;
+  return `<a class="btn${primary ? ' btn-primary' : ''}" ${external(url)}>${logo}<span>${text}</span>${logo ? NEW_TAB : ARROW}</a>`;
 }
 
 // The sidebar: on a wide window it stays put beside the page; on a small one it
@@ -107,7 +115,7 @@ function renderSidebar(data: PortfolioData, visible: Set<SectionId>): string {
   return `<header class="sidebar" id="sidebar">
     <a class="brand" href="#top">${
       data.avatar
-        ? `<img src="/${escapeHtml(data.avatar)}" alt="" width="28" height="28" decoding="async" />`
+        ? `<img src="/${escapeHtml(data.avatar)}" alt="" width="36" height="36" decoding="async" />`
         : ''
     }<span>${escapeHtml(data.name)}</span></a>
     <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">${MENU_ICON}</button>
@@ -122,32 +130,47 @@ function renderSidebar(data: PortfolioData, visible: Set<SectionId>): string {
   </header>`;
 }
 
+// The dots on each branch, in rows from the top. A branch leaves the one before
+// it one row above its own first dot, where that one has a dot too, and the
+// gaps between dots grow on the way down.
+const BRANCHES = [
+  [0, 3, 7, 12, 18, 24, 31, 38, 46, 55, 64],
+  [1, 5, 10],
+  [6, 9, 14, 20, 27, 34, 41, 49, 58, 67],
+  [10, 15, 21, 28, 35, 43, 52, 61],
+  [16, 22, 29, 36, 44, 53, 62],
+  [23, 30, 37, 45, 54, 63],
+  [31, 38, 47, 56, 65],
+  [39, 48, 57, 66],
+];
+
 // Test branches running down from the menu, purely as decoration.
 function renderBranches(): string {
-  // Where each branch leaves the one before it, 20px to its left.
-  const starts = [0, 44, 72, 158, 190, 268, 356];
-  const lines = starts
-    .map((y, i) => (i ? `M${i * 20 - 19.5} ${y - 14}L${i * 20 + 0.5} ${y}` : `M0.5 0`) + 'V1200')
-    .join('');
-  const nodes = starts.flatMap((y, i) =>
-    [y, y + 62, y + 150, y + 290, y + 430]
-      .filter((_, k) => (i + k) % 3 || k === 0)
-      .map((cy) => [i * 20 + 0.5, cy] as const)
-  );
-  return `<div class="branches" aria-hidden="true"><svg width="160" height="1200" viewBox="0 0 160 1200" focusable="false"><path d="${lines}"/>${nodes
-    .slice(1)
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5"/>`)
-    .join('')}</svg></div>`;
+  const height = 1600;
+  const x = (branch: number) => branch * 20 + 20.5;
+  const y = (row: number) => row * 22 + 48;
+  const lines = BRANCHES.map(([first], i) => {
+    const from = i === 0 ? y(0) - 15 : y(first! - 1);
+    // The second branch joins the first again; the rest run on.
+    const end = i === 1 ? `V${y(17)}L${x(0)} ${y(18)}` : `V${height}`;
+    return `M${x(i) - 20} ${from}L${x(i)} ${y(first!)}${end}`;
+  }).join('');
+  const dots = BRANCHES.flatMap((rows, i) =>
+    rows.map((row) => `<circle cx="${x(i)}" cy="${y(row)}" r="2.5"/>`)
+  ).join('');
+  return `<div class="branches" aria-hidden="true"><svg width="180" height="${height}" viewBox="0 0 180 ${height}" focusable="false"><path d="M0.5 0V${height}${lines}"/>${dots}</svg></div>`;
 }
 
-function renderHero(data: PortfolioData, visible: Set<SectionId>): string {
+function renderHero(data: PortfolioData, visible: Set<SectionId>, icon: IconResolver): string {
   const socials = data.contact.socials ?? {};
   // Non-breaking spaces keep "Bengaluru (IST)" on one line.
   const role = data.location
     ? `${data.role} in ${data.location.replace(/ /g, '\u00a0')}`
     : data.role;
   const actions = HERO_SOCIALS.filter((label) => socials[label])
-    .map((label, i) => button(label, socials[label] ?? '', { primary: i === 0 }))
+    .map((label, i) =>
+      button(profileLogo(icon, label), label, socials[label] ?? '', { primary: i === 0 })
+    )
     .join('');
 
   return `<section class="hero-section" id="top" aria-labelledby="hero-title">
@@ -183,11 +206,11 @@ function renderProject(p: Project): string {
           <p>${escapeHtml(p.description)}</p>
           ${p.result ? `<p class="result">${CHECK}<span>${escapeHtml(p.result)}</span></p>` : ''}
           ${p.stack?.length ? `<p class="card-stack">${escapeHtml(p.stack.join(', '))}</p>` : ''}
-          ${button('View on GitHub', p.code, { context: repo })}
+          ${button('', 'View on GitHub', p.code, { context: repo })}
         </li>`;
 }
 
-function renderWork(data: PortfolioData): string {
+function renderWork(data: PortfolioData, icon: IconResolver): string {
   const projects = (data.projects ?? []).filter((p) => !p.disabled);
   const github = data.contact.socials?.GitHub;
   return section(
@@ -195,26 +218,41 @@ function renderWork(data: PortfolioData): string {
     'Selected work',
     `<ul class="cards" role="list">${projects.map(renderProject).join('')}</ul>`,
     data.intros?.work,
-    github ? button('All projects on GitHub', github) : ''
+    github ? button(profileLogo(icon, 'GitHub'), 'All projects on GitHub', github) : ''
   );
 }
 
+// One bar per measure. The last is the current result, and marks what it gained
+// on the one before it, in percentage points.
+function renderMeasure(
+  { label, value }: Model['measures'][number],
+  i: number,
+  all: Model['measures']
+) {
+  const now = i === all.length - 1;
+  const gain = now && i > 0 ? Math.round((value - all[i - 1]!.value) * 10) / 10 : 0;
+  const bar = (share: number, cls = '') => `<span${cls} style="width: ${share}%"></span>`;
+  const [bars, note] =
+    gain > 0
+      ? [
+          bar(value - gain) + bar(gain, ' class="gain"'),
+          `<span class="gain">+${gain}<span class="sr-only"> points, to</span></span> `,
+        ]
+      : [bar(value), ''];
+  return `<div${now ? ' class="now"' : ''}><dt>${escapeHtml(label)}</dt><dd><span class="track" aria-hidden="true">${bars}</span><span class="value">${note}${value}%</span></dd></div>`;
+}
+
 function renderModel(m: Model): string {
-  const last = m.measures.length - 1;
   return `<li class="card">
-          <h3><a ${external(m.url)}>${escapeHtml(m.name)}${ARROW}</a></h3>
+          <h3>${escapeHtml(m.title)}</h3>
+          <p class="model-name">${escapeHtml(m.name)}</p>
           <p>${escapeHtml(m.description)}</p>
-          <p class="stat">${escapeHtml(m.result)}</p>
-          <dl class="bars">${m.measures
-            .map(
-              (b, i) =>
-                `<div${i === last ? ' class="now"' : ''}><dt>${escapeHtml(b.label)}</dt><dd><span class="track" aria-hidden="true"><span style="width: ${b.value}%"></span></span>${b.value}%</dd></div>`
-            )
-            .join('')}</dl>
+          <dl class="bars">${m.measures.map(renderMeasure).join('')}</dl>
+          ${button('', 'View on Hugging Face', m.url, { context: m.name })}
         </li>`;
 }
 
-function renderModels(data: PortfolioData): string {
+function renderModels(data: PortfolioData, icon: IconResolver): string {
   const models = (data.models ?? []).filter((m) => !m.disabled);
   const profile = data.contact.socials?.['Hugging Face'];
   return section(
@@ -222,7 +260,7 @@ function renderModels(data: PortfolioData): string {
     'Fine-tuned models',
     `<ul class="cards" role="list">${models.map(renderModel).join('')}</ul>`,
     data.intros?.models,
-    profile ? button('Models on Hugging Face', profile) : ''
+    profile ? button(profileLogo(icon, 'Hugging Face'), 'Models on Hugging Face', profile) : ''
   );
 }
 
@@ -269,7 +307,7 @@ function renderArticle(article: Article): string {
           </a></li>`;
 }
 
-function renderWriting(data: PortfolioData): string {
+function renderWriting(data: PortfolioData, icon: IconResolver): string {
   const articles = (data.articles ?? []).filter((a) => !a.disabled);
   const medium = data.contact.socials?.Medium;
   return section(
@@ -277,7 +315,7 @@ function renderWriting(data: PortfolioData): string {
     'Writing',
     `<ul class="rows" role="list">${articles.map(renderArticle).join('')}</ul>`,
     '',
-    medium ? button('More on Medium', medium) : ''
+    medium ? button(profileLogo(icon, 'Medium'), 'More on Medium', medium) : ''
   );
 }
 
@@ -285,11 +323,10 @@ function renderWriting(data: PortfolioData): string {
 function renderContact(data: PortfolioData, icon: IconResolver): string {
   const socials = data.contact.socials ?? {};
   const main = HERO_SOCIALS[0] ?? '';
-  // A profile's logo is the one named after its label (Hugging Face -> huggingface).
   const profiles = Object.entries(socials)
     .map(([label, url]) => {
-      const svg = icon(label.toLowerCase().replace(/\s/g, ''));
-      return `<li><a ${external(url)}>${svg ? `<span class="profile-logo">${decorate(svg)}</span>` : ''}<span>${escapeHtml(label)}</span><span class="sr-only"> (opens in a new tab)</span></a></li>`;
+      const svg = profileLogo(icon, label);
+      return `<li><a ${external(url)}>${svg ? `<span class="profile-logo">${svg}</span>` : ''}<span>${escapeHtml(label)}</span>${NEW_TAB}</a></li>`;
     })
     .join('');
 
@@ -297,7 +334,7 @@ function renderContact(data: PortfolioData, icon: IconResolver): string {
       <div class="closing">
         <h2 id="contact-title">Get in touch</h2>
         ${data.intros?.contact ? `<p>${escapeHtml(data.intros.contact)}</p>` : ''}
-        ${socials[main] ? `<div class="actions">${button(`Message me on ${main}`, socials[main], { primary: true })}</div>` : ''}
+        ${socials[main] ? `<div class="actions">${button(profileLogo(icon, main), `Message me on ${main}`, socials[main], { primary: true })}</div>` : ''}
       </div>
       <ul class="cells profiles" id="social-list" role="list">${profiles}</ul>
     </section>`;
@@ -353,12 +390,12 @@ export function renderPage(data: PortfolioData, icon: IconResolver): RenderedPag
   );
 
   const sections = [
-    renderHero(data, visible),
-    visible.has('work') ? renderWork(data) : '',
-    visible.has('models') ? renderModels(data) : '',
+    renderHero(data, visible, icon),
+    visible.has('work') ? renderWork(data, icon) : '',
+    visible.has('models') ? renderModels(data, icon) : '',
     visible.has('brands') ? renderBrands(data, icon) : '',
     visible.has('toolbox') ? renderStack(data) : '',
-    visible.has('writing') ? renderWriting(data) : '',
+    visible.has('writing') ? renderWriting(data, icon) : '',
     visible.has('contact') ? renderContact(data, icon) : '',
   ].filter(Boolean);
 

@@ -5,10 +5,10 @@
 import fs from 'fs';
 import { chromium } from '@playwright/test';
 
-// The accent in each theme, and the light canvas, from css/style.css.
-const LIGHT = '#ba3822';
-const DARK = '#f5725b';
-const CANVAS = '#fbf8f8';
+// The accent, a lighter blue for dark tabs, and the light canvas.
+const LIGHT = '#1348dc';
+const DARK = '#50a2ff';
+const CANVAS = '#f8f9fb';
 
 // The mark's paths from favicon.svg, without its theme-aware <style>.
 const paths = fs

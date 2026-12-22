@@ -52,6 +52,12 @@ test.describe('Portfolio', () => {
       await expect(page.locator('.brand img')).toHaveAttribute('src', `/${content.avatar}`);
     }
     await expect(page.locator('.hero .btn')).toHaveText([/LinkedIn/, /GitHub/]);
+    // Buttons to a profile lead with its logo; those on cards end in an arrow.
+    for (const btn of await page.locator('.btn').all()) {
+      const onCard = await btn.evaluate((el) => el.closest('.card') !== null);
+      await expect(btn.locator('svg:first-child')).toHaveCount(onCard ? 0 : 1);
+      await expect(btn.locator('.arrow')).toHaveCount(onCard ? 1 : 0);
+    }
   });
 
   // The drawing is hidden from screen readers, which read the same facts as lists.
@@ -59,25 +65,41 @@ test.describe('Portfolio', () => {
     const d = content.diagram!;
     await expect(page.locator('#diagram-sources li')).toHaveText(d.sources.map((s) => s.name));
     await expect(page.locator('#diagram-steps li')).toHaveText(d.loop.steps);
-    await expect(page.locator('#diagram-checks li')).toHaveText(d.checks);
+    await expect(page.locator('#diagram-checks li')).toHaveText(d.checks.map((c) => c.name));
     await expect(page.locator('.diagram')).toContainText(d.outcome);
     for (const svg of await page.locator('.diagram svg').all()) {
       await expect(svg).toHaveAttribute('aria-hidden', 'true');
     }
   });
 
-  for (const width of [320, 390, 760, 1024, 1440]) {
+  for (const width of [320, 390, 465, 760, 1024, 1440]) {
     test(`draws the diagram in full at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
       const d = content.diagram!;
       const drawing = page.locator('.diagram svg:visible');
       await expect(drawing).toHaveCount(1);
+      // Every box has an icon, clear of its label and inside the box.
+      const boxes = d.sources.length + d.checks.length;
+      await expect(drawing.locator('.box .glyph')).toHaveCount(boxes);
+      const cramped = await drawing.locator('.box').evaluateAll((els) =>
+        els
+          .filter((el) => {
+            const [frame, icon, label] = ['rect', '.glyph', 'text'].map((s) =>
+              el.querySelector(s)!.getBoundingClientRect()
+            );
+            return icon!.left < frame!.left + 3 || icon!.right > label!.left - 3;
+          })
+          .map((el) => el.textContent)
+      );
+      expect(cramped).toEqual([]);
       const words = (await drawing.locator('text').allTextContents()).join(' ');
       for (const label of [
         ...d.sources.map((s) => s.name),
         ...d.loop.steps,
-        ...d.checks,
+        ...d.checks.map((c) => c.name),
+        d.key.pass,
+        d.key.bug,
         d.loop.label,
         d.loop.retry,
         d.outcome,
@@ -98,8 +120,9 @@ test.describe('Portfolio', () => {
             : edge;
           if (r.left < around.left || r.right > around.right) found.push(`${t.textContent} spills`);
           const scale = edge.width / (svg as SVGSVGElement).viewBox.baseVal.width;
-          if (parseFloat(getComputedStyle(t).fontSize) * scale < 10)
-            found.push(`${t.textContent} is too small`);
+          const size = parseFloat(getComputedStyle(t).fontSize) * scale;
+          if (size < 10) found.push(`${t.textContent} is too small`);
+          if (size > 14) found.push(`${t.textContent} is larger than body text`);
           rects.slice(i + 1).forEach((o, k) => {
             const across = Math.min(r.right, o.right) - Math.max(r.left, o.left);
             const down = Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top);
@@ -114,10 +137,11 @@ test.describe('Portfolio', () => {
   }
 
   test('keeps the diagram still for reduced motion', async ({ page }) => {
-    const flights = page.locator('.diagram-wide .flights');
-    await expect(flights).toHaveCSS('display', 'inline');
+    const flow = page.locator('.diagram-wide .flow').first();
+    await expect(flow).toHaveCSS('animation-name', 'flow');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(flights).toHaveCSS('display', 'none');
+    await expect(flow).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.diagram-wide .flights')).toBeHidden();
   });
 
   // Flex items drop their leading and trailing spaces, so text sitting
@@ -200,13 +224,23 @@ test.describe('Portfolio', () => {
     for (const [i, model] of models.entries()) {
       const card = cards.nth(i);
       await expect(card.getByRole('link')).toHaveAttribute('href', model.url);
-      await expect(card.locator('.stat')).toHaveText(model.result);
+      await expect(card.getByRole('link')).toHaveAccessibleName(
+        `View ${model.name} on Hugging Face (opens in a new tab)`
+      );
+      await expect(card.getByRole('heading')).toHaveText(model.title);
+      await expect(card.locator('.model-name')).toHaveText(model.name);
       await expect(card.locator('dt')).toHaveText(model.measures.map((m) => m.label));
-      await expect(card.locator('dd')).toHaveText(model.measures.map((m) => `${m.value}%`));
+      const last = model.measures.at(-1)!;
+      const gain = last.value - (model.measures.at(-2)?.value ?? last.value);
+      await expect(card.locator('dd')).toHaveText(
+        model.measures.map((m) =>
+          m === last && gain > 0 ? `+${gain} points, to ${m.value}%` : `${m.value}%`
+        )
+      );
       // Each bar is as long as its number says.
       const shares = await card.locator('.track').evaluateAll((tracks) =>
         tracks.map((t) => {
-          const bar = t.firstElementChild!.getBoundingClientRect().width;
+          const bar = [...t.children].reduce((w, s) => w + s.getBoundingClientRect().width, 0);
           return (100 * bar) / t.clientWidth;
         })
       );
@@ -239,17 +273,39 @@ test.describe('Portfolio', () => {
     }
   });
 
-  test('marks the nav link for the section in view', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const current = page.locator('#site-nav a[aria-current]');
-    await expect(current).toHaveText('Home');
-    for (const id of ['toolbox', 'work']) {
-      const link = page.locator(`#site-nav a[href="#${id}"]`);
-      await link.click();
-      await expect(link).toHaveAttribute('aria-current', 'true');
-      await expect(current).toHaveCount(1);
-    }
-  });
+  for (const height of [700, 900, 1173, 1400]) {
+    test(`marks each nav link in turn while scrolling at ${height}px high`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height });
+      const seen = await page.evaluate(async () => {
+        const names: string[] = [];
+        const frame = () => new Promise(requestAnimationFrame);
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        for (let y = 0; y < end + 20; y += 20) {
+          window.scrollTo({ top: y, behavior: 'instant' });
+          await frame();
+          await frame();
+          const name = document.querySelector('#site-nav a[aria-current]')!.textContent!;
+          if (names.at(-1) !== name) names.push(name);
+        }
+        return names;
+      });
+      expect(seen).toEqual(await page.locator('#site-nav a').allTextContents());
+    });
+  }
+
+  for (const height of [700, 900, 1400]) {
+    test(`marks the nav link for the section in view at ${height}px high`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 1440, height });
+      const current = page.locator('#site-nav a[aria-current]');
+      await expect(current).toHaveText('Home');
+      for (const link of await page.locator('#site-nav a').all()) {
+        await link.click();
+        await expect(link).toHaveAttribute('aria-current', 'true');
+        await expect(current).toHaveCount(1);
+      }
+    });
+  }
 
   test('keeps the sidebar in view on a wide window', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -351,7 +407,15 @@ test.describe('Portfolio', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         if (width < 1024) await page.locator('#menu-button').click();
         // Let the menu's colours finish fading before they are measured.
-        await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+        // The diagram's never end, so those are left out.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+              .map((a) => a.finished)
+          )
+        );
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations).toEqual([]);
       });
@@ -423,17 +487,7 @@ test.describe('Portfolio', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const cut = await page.evaluate(() => {
       const root = document.documentElement;
-      const steps = [
-        'display',
-        'stat',
-        'title',
-        'heading',
-        'lead',
-        'base',
-        'button',
-        'label',
-        'nav',
-      ];
+      const steps = ['display', 'title', 'heading', 'lead', 'base', 'button', 'label', 'nav'];
       for (const step of steps) {
         const token = `--text-${step}`;
         const px = parseFloat(getComputedStyle(root).getPropertyValue(token));

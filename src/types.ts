@@ -32,8 +32,9 @@ export interface Tool {
 export interface Diagram {
   sources: { name: string; icon: 'agent' | 'retrieval' | 'model' | 'app' }[];
   loop: { label: string; steps: string[]; retry: string };
-  checks: string[];
+  checks: { name: string; icon: 'faithfulness' | 'recall' | 'tool' | 'judge' | 'attack' }[];
   outcome: string;
+  key: { pass: string; bug: string };
 }
 
 export interface Project {
@@ -46,10 +47,10 @@ export interface Project {
 }
 
 export interface Model {
+  title: string;
   name: string;
   description: string;
   url: string;
-  result: string;
   measures: { label: string; value: number }[];
   disabled?: boolean;
 }

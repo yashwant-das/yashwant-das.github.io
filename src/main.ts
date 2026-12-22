@@ -27,27 +27,61 @@ function initMenu() {
   });
 }
 
-// Marks the nav link for the section currently in view.
-function initActiveNav() {
-  const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>('#site-nav a[href^="#"]').forEach((a) => {
-    links.set(a.hash.slice(1), a);
-  });
-  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
-  if (links.size === 0 || !('IntersectionObserver' in window)) return;
+// A line, in pixels, just under the top bar on every screen.
+const READING_LINE = 160;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const current = entries.find((entry) => entry.isIntersecting);
-      if (!current) return;
-      links.forEach((link, id) => {
-        if (id === current.target.id) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
-    },
-    { rootMargin: '-45% 0px -50% 0px' }
-  );
-  sections.forEach((section) => observer.observe(section));
+// Marks the nav link for the section being read: the last to start above the
+// line. The last sections can't scroll up that far, so over the final windowful
+// the line slides down to the bottom and passes each of them in turn.
+function initActiveNav() {
+  const links = document.querySelectorAll<HTMLAnchorElement>('#site-nav a[href^="#"]');
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
+  if (links.length === 0 || sections.length === 0) return;
+
+  // A section whose link was followed stays marked until the reader moves on.
+  let followed: string | undefined;
+  const follow = () => {
+    followed = sections.find((section) => `#${section.id}` === window.location.hash)?.id;
+    queue();
+  };
+
+  const update = () => {
+    const height = window.innerHeight;
+    const end = document.documentElement.scrollHeight - height;
+    const reach = Math.min(height, end);
+    const slide = reach > 0 ? Math.max(0, 1 - (end - window.scrollY) / reach) : 0;
+    const line = READING_LINE + slide * (height - READING_LINE);
+    const reading = sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1);
+    const current = followed ?? (reading ?? sections[0]!).id;
+    links.forEach((link) => {
+      if (link.hash === `#${current}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  let queued = false;
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  window.addEventListener('hashchange', follow);
+  // Following the same link twice doesn't change the address.
+  links.forEach((link) => {
+    link.addEventListener('click', () => {
+      followed = link.hash.slice(1);
+      queue();
+    });
+  });
+  for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+    window.addEventListener(type, () => (followed = undefined), { passive: true });
+  }
+  follow();
 }
 
 function init() {

@@ -17,7 +17,7 @@ A calm personal site, deliberately not a resume. In under a minute it shows who 
 ## Brand Commitments
 
 - **Tone:** measured, confident and engineering-minded. Concrete mechanics over AI hype.
-- **Visual language:** ruled sections in a hatched frame, built on delta.dev's measurements. Thin lines, serif headings and one brick accent, in light and dark.
+- **Visual language:** ruled sections in a hatched frame, built on delta.dev's measurements. Thin lines, serif headings and one blue accent, in light and dark.
 
 ## Product Principles
 

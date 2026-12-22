@@ -2,8 +2,8 @@
 name: Yashwant Das
 description: Ruled sections in a hatched frame beside a fixed sidebar, built on delta.dev's measurements, led by a diagram of the agentic QA loop.
 colors:
-  canvas: '#fbf8f8'
-  hatch: '#f3eeed'
+  canvas: '#f8f9fb'
+  hatch: '#eceff4'
   panel: '#fafcfd'
   subtle: '#f3f5f7'
   selected: '#d8dbdd'
@@ -11,14 +11,14 @@ colors:
   line-soft: '#d8dbdd'
   ink: '#212427'
   muted: '#585b5e'
-  accent: '#ba3822'
+  accent: '#1348dc'
   on-accent: '#fafcfd'
-  brand: '#d5442c'
-  focus: '#ba3822'
-  button-text: '#9c311f'
-  button-line: '#ced1d3'
+  brand: '#155dfc'
+  focus: '#2b7fff'
+  button-text: '#1c398e'
+  button-line: 'rgb(44 128 255 / 0.25)'
   small-text: '#3f4345'
-  token: '#ffe2db'
+  token: '#dbeafe'
   well-top: '#fafcfd'
   well-end: '#f3f5f7'
   well-frame: '#fafcfd'
@@ -26,8 +26,8 @@ colors:
   well-core: '#f3f5f7'
   node: '#fafcfd'
   success: '#168c28'
-  block: '#2b2e31'
-  blue: '#5171d7'
+  fail: '#d5442c'
+  repair: '#a87400'
   canvas-dark: '#060709'
   hatch-dark: '#101214'
   panel-dark: '#101315'
@@ -37,8 +37,7 @@ colors:
   line-soft-dark: '#202325'
   ink-dark: '#dde0e2'
   muted-dark: '#a2a6a9'
-  focus-dark: '#f5725b'
-  button-text-dark: '#ffe2db'
+  button-text-dark: '#dbeafe'
   small-text-dark: '#dde0e2'
   well-top-dark: '#0c0f11'
   well-end-dark: '#070a0c'
@@ -47,6 +46,9 @@ colors:
   well-core-dark: '#070a0c'
   node-dark: '#060709'
   success-dark: '#7bd979'
+  fail-dark: '#f5725b'
+  repair-dark: '#f0b429'
+  brand-dark: '#2b7fff'
 typography:
   display:
     fontFamily: "'IBM Plex Serif', ui-serif, Georgia, serif"
@@ -90,7 +92,7 @@ rounded:
 
 # Design System: Yashwant Das
 
-The tokens in `css/style.css` are the source of truth. Their base is delta.dev's page, measured at 1440px and 390px in both themes. The earlier Figma file "Portfolio redesign" shows a previous version.
+The tokens in `css/style.css` are the source of truth. Their base is delta.dev's page, measured at 1440px and 390px in both themes, with zed.dev's blues as the highlight. The earlier Figma file "Portfolio redesign" shows a previous version.
 
 ## Colours
 
@@ -98,9 +100,11 @@ The tokens in `css/style.css` are the source of truth. Their base is delta.dev's
 - **Panel, subtle, selected:** sections and sidebar, hover fills, and the pressed theme button.
 - **Line, line-soft:** borders, then the finer rules in the hero and sidebar.
 - **Ink, muted:** headings and labels, then secondary text.
-- **Accent, brand:** brick for the primary button and current nav item; the brighter brand red for the diagram and the current result's bar.
-- **Success:** ticks beside a result, never text.
-- **Block, blue:** the colour rail only.
+- **Accent, brand:** blue for the primary button and current nav item; the brighter brand blue for the diagram and the current result's bar.
+- **Success:** passes in the diagram, ticks beside a result, the top bar and a model's gain.
+- **Fail:** red, only for a real bug, in the diagram and the bar across the top.
+- **Repair:** amber, only for a broken test on its way back.
+- **Top bar:** a test run in the diagram's colours: 35% brand for tests, 60% success for passes, 5% fail for a bug.
 
 ## Layout
 
@@ -109,7 +113,7 @@ The tokens in `css/style.css` are the source of truth. Their base is delta.dev's
 | Frame                 | 16px hatched, top and bottom             | 16px on every side   |
 | Page                  | 1200px: sidebar 1 part, sections 4 parts | full width           |
 | Sidebar               | full height                              | 56px bar with a menu |
-| Colour rail           | 6px, stays in view                       | 6px, under the bar   |
+| Top bar               | 6px, stays in view                       | 6px, under the bar   |
 | Section padding       | 32px sides                               | 16px sides           |
 | Hero                  | 48px top and bottom                      | 24px                 |
 | Band between sections | 16px                                     | 16px                 |
@@ -118,12 +122,14 @@ Layouts inside the sections follow their own width: two-column cards and four-co
 
 ## Components
 
-- **Buttons:** 30px high, or 24px inside a card, with 2px corners and a darker inner bottom edge. A ↗ marks links that leave the site.
-- **Sidebar menu:** nodes on a branch, the current one ringed in red with its label on brick. Decorative branches run on below it.
-- **Theme switch:** light, dark, system; the pressed one has a grey fill and a red icon.
-- **Diagram:** a 1000 x 390 drawing. What gets tested feeds a hatched evaluation at the centre of the QA loop; tests come in as squares, failures go back along a red line, results leave as green ticks, and the checks hang below.
+- **Buttons:** 30px high, or 24px inside a card, with 2px corners and a darker inner bottom edge. A button to a profile leads with that site's 14px logo. A ↗ ends the links to one project, model or article. On hover a 1px ring, 2px away, replaces that edge: blue for the primary button and menu links, grey for the rest.
+- **Keyboard focus:** a 3px blue ring, 2px away, or 3px inside anything that fills its cell.
+- **Portrait:** 28px in the sidebar; 36px in the bar below 1024px, to match the menu button.
+- **Sidebar menu:** nodes on a branch, the current one ringed in blue with its label on the accent. Decorative branches run on below it.
+- **Theme switch:** light, dark, system; the pressed one has a grey fill and a blue icon.
+- **Diagram:** a 1000 x 390 drawing. What gets tested travels in as circles to a blue-hatched evaluation at the centre of the QA loop; tests flow in from Generate as blue squares, broken ones go back for repair in amber along a grey line, results flow out as green squares with the odd red triangle for a real bug, named in a small key, and the checks hang below. It sits on a 10px grid that fades at the edges. Phones get a 320px drawing that shrinks to fit but never grows, so its text stays at or below 13px.
 - **Project card:** a title saying what it does, one sentence, one result beside a tick, the stack, and a link.
-- **Model card:** model name, one sentence, the headline figure, and a bar per measure, with the current result in red.
+- **Model card:** a title saying what it does, the model name in small italics, one sentence, and a thin bar per measure, with the current result in blue, its gain in points in green and any earlier result in soft blue, then a link.
 
 ## Don'ts
 

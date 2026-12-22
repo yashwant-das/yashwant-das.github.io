@@ -100,7 +100,7 @@
       "type": "object",
       "description": "The hero diagram. Its lines are drawn for four sources, four steps and five checks.",
       "additionalProperties": false,
-      "required": ["sources", "loop", "checks", "outcome"],
+      "required": ["sources", "loop", "checks", "outcome", "key"],
       "properties": {
         "sources": {
           "type": "array",
@@ -153,14 +153,32 @@
           "minItems": 5,
           "maxItems": 5,
           "items": {
-            "type": "string",
-            "minLength": 1
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "icon"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "icon": {
+                "enum": ["faithfulness", "recall", "tool", "judge", "attack"],
+                "description": "Drawn in src/diagram.ts."
+              }
+            }
           },
           "description": "The checks behind the evaluation."
         },
         "outcome": {
           "type": "string",
           "minLength": 1
+        },
+        "key": {
+          "type": "object",
+          "description": "What the green squares and red triangles among the results mean.",
+          "additionalProperties": false,
+          "required": ["pass", "bug"],
+          "properties": {
+            "pass": { "type": "string", "minLength": 1 },
+            "bug": { "type": "string", "minLength": 1 }
+          }
         }
       }
     },
@@ -287,8 +305,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "description", "url", "result", "measures"],
+        "required": ["title", "name", "description", "url", "measures"],
         "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the model does."
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -301,11 +324,6 @@
           "url": {
             "type": "string",
             "format": "uri"
-          },
-          "result": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The headline figure, set large."
           },
           "measures": {
             "type": "array",

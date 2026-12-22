@@ -25,11 +25,11 @@ const host = 'yashwant-das.github.io';
 const html = `<!doctype html><meta charset="utf-8"><style>
   ${face('Heading', 'ibm-plex-serif/files/ibm-plex-serif-latin-400-normal')} ${face('Body', `${quattro}-normal`)} ${face('Body', `${quattro}-italic`, 'italic')}
   html, body, h1, p { margin: 0; }
-  .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 32px; background: #fbf8f8;
+  .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 32px; background: #f8f9fb;
     color: #212427; font: 24px/1.5 'Body'; letter-spacing: -0.02em; }
   .sheet { box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
     border: 1px solid #ced1d3; background: #fafcfd; }
-  .bar { height: 10px; background: linear-gradient(90deg, #d5442c 37.5%, #2b2e31 0 62.5%, #5171d7 0); }
+  .bar { height: 10px; background: linear-gradient(90deg, #155dfc 35%, #168c28 0 95%, #d5442c 0); }
   .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px;
     padding: 0 80px; text-align: center; }
   .role { color: #585b5e; font-size: 24px; font-style: italic; }
