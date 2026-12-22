@@ -3,18 +3,12 @@
   "title": "Portfolio content",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "role", "statement", "contact"],
+  "required": ["name", "role", "headline", "statement", "contact"],
   "definitions": {
     "icon": {
       "type": "string",
-      "description": "A Simple Icons slug, the basename of an SVG in src/icons/, or a built-in 'ui:' icon (ui:globe, ui:stick, ui:gamepad, ui:check, ui:database, ui:checklist).",
-      "pattern": "^(ui:)?[a-z0-9-]+$"
-    },
-    "scale": {
-      "type": "number",
-      "description": "Optical size correction for a logo. 1 is the default size.",
-      "minimum": 0.5,
-      "maximum": 4
+      "description": "A Simple Icons slug, or the basename of an SVG in src/icons/.",
+      "pattern": "^[a-z0-9-]+$"
     }
   },
   "properties": {
@@ -26,16 +20,19 @@
       "description": "Set a section to false to hide it and its nav link.",
       "additionalProperties": false,
       "properties": {
+        "diagram": {
+          "type": "boolean"
+        },
+        "work": {
+          "type": "boolean"
+        },
+        "models": {
+          "type": "boolean"
+        },
         "brands": {
           "type": "boolean"
         },
         "toolbox": {
-          "type": "boolean"
-        },
-        "surfaces": {
-          "type": "boolean"
-        },
-        "work": {
           "type": "boolean"
         },
         "writing": {
@@ -61,18 +58,129 @@
       "type": "string",
       "description": "Path relative to public/."
     },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The page's main heading."
+    },
     "statement": {
       "type": "string",
       "minLength": 1,
-      "description": "The single sentence set large in the hero."
-    },
-    "status": {
-      "type": "string",
-      "description": "Short line shown beside a status dot."
+      "description": "The sentences under the headline."
     },
     "description": {
       "type": "string",
       "description": "Meta description for search and sharing."
+    },
+    "intros": {
+      "type": "object",
+      "description": "A line under each section's title.",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "work": {
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolbox": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "description": "The hero diagram. Its lines are drawn for four sources, four steps and five checks.",
+      "additionalProperties": false,
+      "required": ["sources", "loop", "checks", "outcome", "key"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "icon"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "icon": {
+                "enum": ["agent", "retrieval", "model", "app"],
+                "description": "Drawn in src/diagram.ts."
+              }
+            }
+          },
+          "description": "What gets tested."
+        },
+        "loop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "steps", "retry"],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "retry": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Labels the line from the last step back to the second."
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "icon"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "icon": {
+                "enum": ["faithfulness", "recall", "tool", "judge", "attack"],
+                "description": "Drawn in src/diagram.ts."
+              }
+            }
+          },
+          "description": "The checks behind the evaluation."
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "object",
+          "description": "What the green squares and red triangles among the results mean.",
+          "additionalProperties": false,
+          "required": ["pass", "bug"],
+          "properties": {
+            "pass": { "type": "string", "minLength": 1 },
+            "bug": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
     },
     "brands": {
       "type": "object",
@@ -115,7 +223,6 @@
         "groups": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 9,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -137,7 +244,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "group", "icon"],
+            "required": ["name", "group"],
             "properties": {
               "name": {
                 "type": "string",
@@ -146,42 +253,10 @@
               "group": {
                 "type": "string"
               },
-              "icon": {
-                "$ref": "#/definitions/icon"
-              },
-              "scale": {
-                "$ref": "#/definitions/scale"
-              },
-              "focus": {
-                "type": "boolean",
-                "description": "Marks a current-focus tool."
-              },
               "disabled": {
                 "type": "boolean"
               }
             }
-          }
-        }
-      }
-    },
-    "surfaces": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["name"],
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "icon": {
-            "$ref": "#/definitions/icon"
-          },
-          "wordmark": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The start of the name that the icon spells out (a wordmark such as Samsung's). The logo stands in for it at text height, and screen readers still hear the whole name."
           }
         }
       }
@@ -196,10 +271,15 @@
           "title": {
             "type": "string",
             "minLength": 1,
-            "description": "The GitHub repository name."
+            "description": "What the project does, in a few words. The repository name comes from its link."
           },
           "description": {
             "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One concrete outcome, shown beside a check mark."
           },
           "code": {
             "type": "string",
@@ -213,6 +293,58 @@
               "minLength": 1
             },
             "uniqueItems": true
+          },
+          "disabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "name", "description", "url", "measures"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the model does."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Hugging Face model name."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "measures": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Bars, in percent. The last one is the current result.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "value"],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
           },
           "disabled": {
             "type": "boolean"

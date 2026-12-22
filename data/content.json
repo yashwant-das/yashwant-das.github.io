@@ -1,10 +1,11 @@
 {
   "$schema": "./schema.json",
   "visibility": {
+    "diagram": true,
+    "work": true,
+    "models": true,
     "brands": true,
     "toolbox": true,
-    "surfaces": true,
-    "work": true,
     "writing": true,
     "contact": true
   },
@@ -12,180 +13,569 @@
   "role": "Lead QA engineer and test automation architect",
   "location": "Bengaluru (IST)",
   "avatar": "assets/avatars/avatar.webp",
-  "statement": "I test apps for every screen, and teach AI to write tests worth trusting.",
-  "description": "Yashwant Das is a lead QA engineer and test automation architect. He tests apps for every screen, from web and mobile to streaming and TV, and teaches AI to write tests worth trusting.",
-  "brands": {
-    "items": [
-      { "name": "Travelers", "kind": "client", "logo": "travelers" },
-      { "name": "Equifax", "kind": "client", "logo": "equifax" },
-      { "name": "FOX", "kind": "client", "logo": "fox" },
-      { "name": "Pilot Flying J", "kind": "client", "logo": "pilot" },
-      { "name": "Paramount", "kind": "client", "logo": "paramount" },
-      { "name": "Falabella", "kind": "client", "logo": "falabella" },
-      { "name": "Optus Sport", "kind": "client", "logo": "optus" },
-      { "name": "Mediacorp", "kind": "client", "logo": "mediacorp" }
-    ]
+  "headline": "Agentic QA engineering",
+  "statement": "I evaluate AI agents, RAG apps and models, and use agents to write, run and repair tests. Backed by 12+ years of testing apps on phones, TVs and consoles.",
+  "description": "Lead QA engineer in Bengaluru working on agentic QA: evaluating AI agents, RAG apps and models, and using agents to write, run and repair tests.",
+  "intros": {
+    "work": "A few of my open-source projects: evals, agents, APIs and load.",
+    "models": "Small open models I trained, with measured results.",
+    "toolbox": "What I reach for, by task.",
+    "contact": "LinkedIn is the best way to reach me."
   },
-  "toolbox": {
-    "groups": [
-      { "id": "lang", "label": "Languages and data" },
-      { "id": "auto", "label": "Automation" },
-      { "id": "frame", "label": "Frameworks" },
-      { "id": "ai", "label": "AI testing" },
-      { "id": "agents", "label": "AI coding" },
-      { "id": "ci", "label": "CI and cloud" },
-      { "id": "perf", "label": "Performance" },
-      { "id": "media", "label": "Streaming" },
-      { "id": "manage", "label": "Test management" }
+  "diagram": {
+    "sources": [
+      {
+        "name": "AI agents",
+        "icon": "agent"
+      },
+      {
+        "name": "RAG apps",
+        "icon": "retrieval"
+      },
+      {
+        "name": "Models",
+        "icon": "model"
+      },
+      {
+        "name": "Apps",
+        "icon": "app"
+      }
     ],
-    "items": [
-      { "name": "TypeScript", "group": "lang", "icon": "typescript", "focus": true },
-      { "name": "Python", "group": "lang", "icon": "python", "focus": true },
-      { "name": "Java", "group": "lang", "icon": "openjdk" },
-      { "name": "JavaScript", "group": "lang", "icon": "javascript" },
-      { "name": "SQL", "group": "lang", "icon": "ui:database" },
-      { "name": "MySQL", "group": "lang", "icon": "mysql" },
-      { "name": "PostgreSQL", "group": "lang", "icon": "postgresql" },
-      { "name": "SQLite", "group": "lang", "icon": "sqlite" },
-      { "name": "MongoDB", "group": "lang", "icon": "mongodb" },
-      { "name": "Playwright", "group": "auto", "icon": "playwright", "focus": true },
-      { "name": "Selenium", "group": "auto", "icon": "selenium" },
-      { "name": "Appium", "group": "auto", "icon": "appium", "focus": true },
-      { "name": "WebdriverIO", "group": "auto", "icon": "webdriverio" },
-      { "name": "REST Assured", "group": "auto", "icon": "restassured" },
-      { "name": "Requests", "group": "auto", "icon": "python" },
-      { "name": "Postman", "group": "auto", "icon": "postman" },
-      { "name": "TestNG", "group": "frame", "icon": "testng" },
-      { "name": "JUnit", "group": "frame", "icon": "junit5" },
-      { "name": "pytest", "group": "frame", "icon": "pytest" },
-      { "name": "Jest", "group": "frame", "icon": "jest" },
-      { "name": "Cucumber", "group": "frame", "icon": "cucumber" },
-      { "name": "Allure", "group": "frame", "icon": "allure" },
-      { "name": "Ollama", "group": "ai", "icon": "ollama", "focus": true },
-      { "name": "LM Studio", "group": "ai", "icon": "lmstudio", "focus": true },
-      { "name": "MLX", "group": "ai", "icon": "mlx" },
-      { "name": "MCP", "group": "ai", "icon": "modelcontextprotocol", "focus": true },
-      { "name": "Promptfoo", "group": "ai", "icon": "promptfoo" },
-      { "name": "Pydantic", "group": "ai", "icon": "pydantic" },
-      { "name": "FastAPI", "group": "ai", "icon": "fastapi" },
-      { "name": "htmx", "group": "ai", "icon": "htmx" },
-      { "name": "Claude Code", "group": "agents", "icon": "claude", "focus": true },
-      { "name": "GitHub Copilot", "group": "agents", "icon": "githubcopilot" },
-      { "name": "Codex CLI", "group": "agents", "icon": "openai" },
-      { "name": "Google Antigravity", "group": "agents", "icon": "antigravity" },
-      { "name": "Git", "group": "ci", "icon": "git" },
-      { "name": "GitHub Actions", "group": "ci", "icon": "githubactions" },
-      { "name": "Jenkins", "group": "ci", "icon": "jenkins" },
-      { "name": "Azure DevOps", "group": "ci", "icon": "azuredevops" },
-      { "name": "Docker", "group": "ci", "icon": "docker" },
-      { "name": "BrowserStack", "group": "ci", "icon": "browserstack" },
-      { "name": "AWS Device Farm", "group": "ci", "icon": "devicefarm" },
-      { "name": "JMeter", "group": "perf", "icon": "apache" },
-      { "name": "Gatling", "group": "perf", "icon": "gatling" },
-      { "name": "Artillery", "group": "perf", "icon": "artillery" },
-      { "name": "Locust", "group": "perf", "icon": "locust" },
-      { "name": "Prometheus", "group": "perf", "icon": "prometheus" },
-      { "name": "Grafana", "group": "perf", "icon": "grafana" },
-      { "name": "AWS Elemental", "group": "media", "icon": "aws" },
-      { "name": "FFmpeg", "group": "media", "icon": "ffmpeg" },
-      { "name": "Widevine", "group": "media", "icon": "google" },
-      { "name": "FairPlay", "group": "media", "icon": "apple" },
-      { "name": "HLS", "group": "media", "icon": "hls" },
-      { "name": "MPEG-DASH", "group": "media", "icon": "mpegdash" },
-      { "name": "Smooth Streaming", "group": "media", "icon": "microsoft" },
-      { "name": "Conviva", "group": "media", "icon": "conviva" },
-      { "name": "Jira", "group": "manage", "icon": "jira" },
-      { "name": "Zephyr", "group": "manage", "icon": "ui:checklist" },
-      { "name": "TestRail", "group": "manage", "icon": "testrail" }
-    ]
+    "loop": {
+      "label": "Agentic QA loop",
+      "steps": ["Plan", "Generate", "Run", "Evaluate"],
+      "retry": "Broken test: repair and rerun"
+    },
+    "checks": [
+      { "name": "Faithfulness", "icon": "faithfulness" },
+      { "name": "Context recall", "icon": "recall" },
+      { "name": "Tool correctness", "icon": "tool" },
+      { "name": "LLM as a judge", "icon": "judge" },
+      { "name": "Red teaming", "icon": "attack" }
+    ],
+    "outcome": "Results worth trusting",
+    "key": { "pass": "pass", "bug": "real bug" }
   },
-  "surfaces": [
-    { "name": "Web", "icon": "ui:globe" },
-    { "name": "iOS", "icon": "apple" },
-    { "name": "Android", "icon": "android" },
-    { "name": "Xbox", "icon": "ui:gamepad" },
-    { "name": "PlayStation", "icon": "playstation" },
-    { "name": "Roku", "icon": "roku", "wordmark": "Roku" },
-    { "name": "Fire TV", "icon": "ui:stick" },
-    { "name": "Apple TV", "icon": "appletv", "wordmark": "Apple TV" },
-    { "name": "Android TV", "icon": "googletv" },
-    { "name": "LG webOS", "icon": "lg", "wordmark": "LG" },
-    { "name": "Samsung Tizen", "icon": "samsung", "wordmark": "Samsung" }
-  ],
   "projects": [
     {
-      "title": "ai-js-appium-mcp",
-      "description": "AI agents write and run Appium mobile tests from Markdown test plans, using Appium MCP for stable locators",
-      "code": "https://github.com/yashwant-das/ai-js-appium-mcp",
-      "stack": ["Appium", "MCP", "WebdriverIO", "JavaScript"]
-    },
-    {
-      "title": "ai-js-promptfoo-eval",
-      "description": "Grades LLM-written test cases and translations with Promptfoo and local models, no API keys needed",
+      "title": "Evaluate LLM-written test cases",
+      "description": "Scores the test cases that local LLMs write from user stories, with code checks and an LLM judge.",
+      "result": "18 of 19 must-have tests found, up from 13",
       "code": "https://github.com/yashwant-das/ai-js-promptfoo-eval",
       "stack": ["Promptfoo", "Ollama", "MLX", "JavaScript"]
     },
     {
-      "title": "ai-py-playwright-workbench",
-      "description": "Generates Playwright tests and heals failing ones with local LLMs, with a verified fix and a report for every run",
+      "title": "Generate and heal Playwright tests",
+      "description": "Turns plain English into Playwright tests and repairs failing ones with local LLMs.",
+      "result": "Keeps a fix only if the rerun passes",
       "code": "https://github.com/yashwant-das/ai-py-playwright-workbench",
-      "stack": [
-        "Playwright",
-        "Python",
-        "TypeScript",
-        "FastAPI",
-        "htmx",
-        "Ollama",
-        "LM Studio",
-        "Pydantic"
-      ]
+      "stack": ["Playwright", "Python", "TypeScript", "FastAPI", "Ollama"]
     },
     {
-      "title": "ai-ts-playwright-protocol",
-      "description": "Guides AI coding agents and Playwright's Test Agents through writing tests, with Markdown task files and a verification gate",
+      "title": "Give coding agents a test protocol",
+      "description": "Guides AI coding agents through writing Playwright tests, one Markdown task at a time.",
+      "result": "A gate checks selectors, lint and results",
       "code": "https://github.com/yashwant-das/ai-ts-playwright-protocol",
       "stack": ["Playwright", "MCP", "TypeScript"]
     },
     {
-      "title": "qa-java-restassured-payments",
-      "description": "Tests a signed payment API end to end with REST Assured and TestNG, and checks the MySQL state after every step",
+      "title": "Let agents test mobile apps",
+      "description": "Coding agents write, run and fix tests from Markdown scenarios, on iOS and Android.",
+      "result": "Finds locators in the running app",
+      "code": "https://github.com/yashwant-das/ai-js-appium-mcp",
+      "stack": ["Appium", "MCP", "WebdriverIO", "JavaScript"]
+    },
+    {
+      "title": "Test payments end to end",
+      "description": "Tests a signed payment API with REST Assured and TestNG.",
+      "result": "Checks the MySQL state after every step",
       "code": "https://github.com/yashwant-das/qa-java-restassured-payments",
       "stack": ["Java", "REST Assured", "TestNG", "MySQL", "Allure"]
     },
     {
-      "title": "qa-py-locust-grafana",
-      "description": "Runs distributed load tests with Locust, with Prometheus and Grafana dashboards in Docker Compose",
+      "title": "Run distributed load tests",
+      "description": "Locust, its metrics and its dashboards, all in Docker Compose.",
+      "result": "Live Prometheus and Grafana dashboards",
       "code": "https://github.com/yashwant-das/qa-py-locust-grafana",
       "stack": ["Locust", "Prometheus", "Grafana", "Docker"]
     }
   ],
+  "models": [
+    {
+      "title": "Classify banking messages",
+      "name": "modernbert-base-banking77",
+      "description": "Sorts messages into 77 topics. Tested on 3,080 messages.",
+      "url": "https://huggingface.co/yashwant-das/modernbert-base-banking77",
+      "measures": [
+        {
+          "label": "Accuracy",
+          "value": 92.1
+        }
+      ]
+    },
+    {
+      "title": "Turn questions into SQL",
+      "name": "Qwen3.5-0.8B-text-to-sql-sqlite",
+      "description": "Correct answers on 300 questions, checked by running each query.",
+      "url": "https://huggingface.co/yashwant-das/Qwen3.5-0.8B-text-to-sql-sqlite",
+      "measures": [
+        {
+          "label": "Before",
+          "value": 51
+        },
+        {
+          "label": "After",
+          "value": 67
+        }
+      ]
+    }
+  ],
+  "brands": {
+    "items": [
+      {
+        "name": "Travelers",
+        "kind": "client",
+        "logo": "travelers"
+      },
+      {
+        "name": "Equifax",
+        "kind": "client",
+        "logo": "equifax"
+      },
+      {
+        "name": "FOX",
+        "kind": "client",
+        "logo": "fox"
+      },
+      {
+        "name": "Pilot Flying J",
+        "kind": "client",
+        "logo": "pilot"
+      },
+      {
+        "name": "Paramount",
+        "kind": "client",
+        "logo": "paramount"
+      },
+      {
+        "name": "Falabella",
+        "kind": "client",
+        "logo": "falabella"
+      },
+      {
+        "name": "Optus Sport",
+        "kind": "client",
+        "logo": "optus"
+      },
+      {
+        "name": "Mediacorp",
+        "kind": "client",
+        "logo": "mediacorp"
+      }
+    ]
+  },
+  "toolbox": {
+    "groups": [
+      {
+        "id": "eval",
+        "label": "AI evaluation"
+      },
+      {
+        "id": "ai",
+        "label": "AI engineering"
+      },
+      {
+        "id": "agents",
+        "label": "AI coding"
+      },
+      {
+        "id": "lang",
+        "label": "Languages"
+      },
+      {
+        "id": "auto",
+        "label": "Automation"
+      },
+      {
+        "id": "frame",
+        "label": "Frameworks"
+      },
+      {
+        "id": "platforms",
+        "label": "Platforms"
+      },
+      {
+        "id": "ci",
+        "label": "CI and cloud"
+      },
+      {
+        "id": "perf",
+        "label": "Performance"
+      },
+      {
+        "id": "media",
+        "label": "Streaming"
+      },
+      {
+        "id": "data",
+        "label": "Databases"
+      },
+      {
+        "id": "manage",
+        "label": "Test management"
+      }
+    ],
+    "items": [
+      {
+        "name": "Promptfoo",
+        "group": "eval"
+      },
+      {
+        "name": "DeepEval",
+        "group": "eval"
+      },
+      {
+        "name": "Ragas",
+        "group": "eval"
+      },
+      {
+        "name": "LLM as a judge",
+        "group": "eval"
+      },
+      {
+        "name": "Red teaming",
+        "group": "eval"
+      },
+      {
+        "name": "LangChain",
+        "group": "ai"
+      },
+      {
+        "name": "LangGraph",
+        "group": "ai"
+      },
+      {
+        "name": "MCP",
+        "group": "ai"
+      },
+      {
+        "name": "FastMCP",
+        "group": "ai"
+      },
+      {
+        "name": "Pydantic",
+        "group": "ai"
+      },
+      {
+        "name": "Ollama",
+        "group": "ai"
+      },
+      {
+        "name": "LM Studio",
+        "group": "ai"
+      },
+      {
+        "name": "MLX",
+        "group": "ai"
+      },
+      {
+        "name": "LoRA and QLoRA",
+        "group": "ai"
+      },
+      {
+        "name": "FastAPI",
+        "group": "ai"
+      },
+      {
+        "name": "htmx",
+        "group": "ai"
+      },
+      {
+        "name": "Claude Code",
+        "group": "agents"
+      },
+      {
+        "name": "GitHub Copilot",
+        "group": "agents"
+      },
+      {
+        "name": "Codex CLI",
+        "group": "agents"
+      },
+      {
+        "name": "Google Antigravity",
+        "group": "agents"
+      },
+      {
+        "name": "TypeScript",
+        "group": "lang"
+      },
+      {
+        "name": "Python",
+        "group": "lang"
+      },
+      {
+        "name": "Java",
+        "group": "lang"
+      },
+      {
+        "name": "JavaScript",
+        "group": "lang"
+      },
+      {
+        "name": "SQL",
+        "group": "lang"
+      },
+      {
+        "name": "Playwright",
+        "group": "auto"
+      },
+      {
+        "name": "Selenium",
+        "group": "auto"
+      },
+      {
+        "name": "Appium",
+        "group": "auto"
+      },
+      {
+        "name": "WebdriverIO",
+        "group": "auto"
+      },
+      {
+        "name": "REST Assured",
+        "group": "auto"
+      },
+      {
+        "name": "Pact",
+        "group": "auto"
+      },
+      {
+        "name": "Requests",
+        "group": "auto"
+      },
+      {
+        "name": "Postman",
+        "group": "auto"
+      },
+      {
+        "name": "TestNG",
+        "group": "frame"
+      },
+      {
+        "name": "JUnit",
+        "group": "frame"
+      },
+      {
+        "name": "pytest",
+        "group": "frame"
+      },
+      {
+        "name": "Jest",
+        "group": "frame"
+      },
+      {
+        "name": "Cucumber",
+        "group": "frame"
+      },
+      {
+        "name": "Allure",
+        "group": "frame"
+      },
+      {
+        "name": "Web",
+        "group": "platforms"
+      },
+      {
+        "name": "iOS",
+        "group": "platforms"
+      },
+      {
+        "name": "Android",
+        "group": "platforms"
+      },
+      {
+        "name": "Xbox",
+        "group": "platforms"
+      },
+      {
+        "name": "PlayStation",
+        "group": "platforms"
+      },
+      {
+        "name": "Roku",
+        "group": "platforms"
+      },
+      {
+        "name": "Fire TV",
+        "group": "platforms"
+      },
+      {
+        "name": "Apple TV",
+        "group": "platforms"
+      },
+      {
+        "name": "Android TV",
+        "group": "platforms"
+      },
+      {
+        "name": "LG webOS",
+        "group": "platforms"
+      },
+      {
+        "name": "Samsung Tizen",
+        "group": "platforms"
+      },
+      {
+        "name": "Git",
+        "group": "ci"
+      },
+      {
+        "name": "GitHub Actions",
+        "group": "ci"
+      },
+      {
+        "name": "Jenkins",
+        "group": "ci"
+      },
+      {
+        "name": "Azure DevOps",
+        "group": "ci"
+      },
+      {
+        "name": "Azure App Service",
+        "group": "ci"
+      },
+      {
+        "name": "Docker",
+        "group": "ci"
+      },
+      {
+        "name": "BrowserStack",
+        "group": "ci"
+      },
+      {
+        "name": "AWS Device Farm",
+        "group": "ci"
+      },
+      {
+        "name": "JMeter",
+        "group": "perf"
+      },
+      {
+        "name": "Gatling",
+        "group": "perf"
+      },
+      {
+        "name": "Artillery",
+        "group": "perf"
+      },
+      {
+        "name": "Locust",
+        "group": "perf"
+      },
+      {
+        "name": "Prometheus",
+        "group": "perf"
+      },
+      {
+        "name": "Grafana",
+        "group": "perf"
+      },
+      {
+        "name": "AWS Elemental",
+        "group": "media"
+      },
+      {
+        "name": "FFmpeg",
+        "group": "media"
+      },
+      {
+        "name": "Widevine",
+        "group": "media"
+      },
+      {
+        "name": "FairPlay",
+        "group": "media"
+      },
+      {
+        "name": "HLS",
+        "group": "media"
+      },
+      {
+        "name": "MPEG-DASH",
+        "group": "media"
+      },
+      {
+        "name": "Smooth Streaming",
+        "group": "media"
+      },
+      {
+        "name": "Conviva",
+        "group": "media"
+      },
+      {
+        "name": "MySQL",
+        "group": "data"
+      },
+      {
+        "name": "PostgreSQL",
+        "group": "data"
+      },
+      {
+        "name": "Azure SQL",
+        "group": "data"
+      },
+      {
+        "name": "SQLite",
+        "group": "data"
+      },
+      {
+        "name": "MongoDB",
+        "group": "data"
+      },
+      {
+        "name": "Jira",
+        "group": "manage"
+      },
+      {
+        "name": "Zephyr",
+        "group": "manage"
+      },
+      {
+        "name": "TestRail",
+        "group": "manage"
+      }
+    ]
+  },
   "articles": [
     {
       "title": "What reaches your local LLM, and what gets dropped",
-      "description": "I tuned four local models across two servers and two coding agents. Then I put a proxy in the middle and found that a lot of that tuning…",
+      "description": "Four local models, two servers, two coding agents, and a proxy in the middle.",
       "url": "https://medium.com/@yashwant-das/what-reaches-your-local-llm-and-what-gets-dropped-99a48296903c"
     },
     {
       "title": "Setting up Charles Proxy on macOS to inspect iOS app traffic",
-      "description": "Install Charles, trust its root certificate on the Mac and the iPhone, and read an app’s HTTPS requests.",
+      "description": "Trust the root certificate on the Mac and the iPhone, and read HTTPS requests.",
       "url": "https://medium.com/@yashwant-das/charles-proxy-macos-setup-guide-cfde50262b91"
     },
     {
       "title": "Appium XCUITest on real iOS devices",
-      "description": "Signing WebDriverAgent by hand with a free Apple developer account. Written for Appium 1.13 and iOS 12.",
+      "description": "Signing WebDriverAgent by hand with a free Apple developer account.",
       "url": "https://medium.com/@yashwant-das/appium-xcuitest-on-real-ios-devices-bd1ebe0dea55"
     },
     {
       "title": "Setting up distributed load testing with JMeter",
-      "description": "One MacBook Pro could not get past 500 concurrent users, so I ran JMeter 4.0 across two of them.",
+      "description": "Getting past 500 concurrent users with two MacBook Pros.",
       "url": "https://medium.com/@yashwant-das/how-to-setup-distributed-load-testing-with-jmeter-fba703f41a32"
     }
   ],
   "contact": {
     "socials": {
-      "LinkedIn": "https://linkedin.com/in/yashwant-das",
+      "LinkedIn": "https://www.linkedin.com/in/yashwant-das/",
       "GitHub": "https://github.com/yashwant-das",
-      "Medium": "https://medium.com/@yashwant-das"
+      "Medium": "https://medium.com/@yashwant-das",
+      "Hugging Face": "https://huggingface.co/yashwant-das"
     }
   }
 }

@@ -3,108 +3,90 @@ import { initTheme } from './theme.ts';
 // The page is rendered to static HTML at build time (see vite.config.ts); this
 // script only adds the few behaviours that need JavaScript.
 
-// The feature windows' sidebars are tab lists: a click or the arrow keys
-// select a tab and show its panel (roving tabindex, per the ARIA tabs pattern).
-// On a phone the list runs across the top of the window instead of down its
-// side, so it takes left and right arrows too, and scrolls the choice into view.
-function initWindowTabs() {
-  const phone = window.matchMedia('(max-width: 767px)');
+// On a small window the section links and theme switch sit behind a menu
+// button. Following a link, pressing Escape or clicking elsewhere closes it.
+function initMenu() {
+  const sidebar = document.getElementById('sidebar');
+  const button = document.getElementById('menu-button');
+  if (!sidebar || !button) return;
 
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((win) => {
-    const list = win.querySelector<HTMLElement>('[role="tablist"]');
-    const tabs = [...win.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
 
-    const orient = () =>
-      list?.setAttribute('aria-orientation', phone.matches ? 'horizontal' : 'vertical');
-    orient();
-    phone.addEventListener('change', orient);
+  button.addEventListener('click', () => setOpen(!isOpen()));
+  document.getElementById('site-nav')?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!sidebar.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    setOpen(false);
+    button.focus();
+  });
+}
 
-    // On a phone the tab row runs past the window's edges; mark which ends
-    // have more tabs beyond them, so the CSS can fade those ends.
-    if (list) {
-      const edges = () => {
-        const end = list.scrollWidth - list.clientWidth;
-        const more = [list.scrollLeft > 1 && 'start', list.scrollLeft < end - 1 && 'end']
-          .filter(Boolean)
-          .join(' ');
-        if (more) list.dataset.more = more;
-        else delete list.dataset.more;
-      };
-      list.addEventListener('scroll', edges, { passive: true });
-      new ResizeObserver(edges).observe(list);
-    }
+// A line, in pixels, just under the top bar on every screen.
+const READING_LINE = 160;
 
-    const select = (next: HTMLButtonElement, focus: boolean) => {
-      tabs.forEach((tab) => {
-        const on = tab === next;
-        tab.setAttribute('aria-selected', String(on));
-        tab.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
-        if (panel) panel.hidden = !on;
-      });
-      if (focus) next.focus({ preventScroll: true });
-      // Scroll the list itself, never the page.
-      if (list && list.scrollWidth > list.clientWidth) {
-        const left = next.offsetLeft - (list.clientWidth - next.offsetWidth) / 2;
-        list.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' });
-      }
-    };
+// Marks the nav link for the section being read: the last to start above the
+// line. The last sections can't scroll up that far, so over the final windowful
+// the line slides down to the bottom and passes each of them in turn.
+function initActiveNav() {
+  const links = document.querySelectorAll<HTMLAnchorElement>('#site-nav a[href^="#"]');
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
+  if (links.length === 0 || sections.length === 0) return;
 
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab, false));
-      tab.addEventListener('keydown', (event) => {
-        const last = tabs.length - 1;
-        const back = i === 0 ? last : i - 1;
-        const forward = i === last ? 0 : i + 1;
-        const target = {
-          ArrowDown: forward,
-          ArrowRight: forward,
-          ArrowUp: back,
-          ArrowLeft: back,
-          Home: 0,
-          End: last,
-        }[event.key];
-        if (target === undefined) return;
-        event.preventDefault();
-        const next = tabs[target];
-        if (next) select(next, true);
-      });
+  // A section whose link was followed stays marked until the reader moves on.
+  let followed: string | undefined;
+  const follow = () => {
+    followed = sections.find((section) => `#${section.id}` === window.location.hash)?.id;
+    queue();
+  };
+
+  const update = () => {
+    const height = window.innerHeight;
+    const end = document.documentElement.scrollHeight - height;
+    const reach = Math.min(height, end);
+    const slide = reach > 0 ? Math.max(0, 1 - (end - window.scrollY) / reach) : 0;
+    const line = READING_LINE + slide * (height - READING_LINE);
+    const reading = sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1);
+    const current = followed ?? (reading ?? sections[0]!).id;
+    links.forEach((link) => {
+      if (link.hash === `#${current}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  let queued = false;
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  window.addEventListener('hashchange', follow);
+  // Following the same link twice doesn't change the address.
+  links.forEach((link) => {
+    link.addEventListener('click', () => {
+      followed = link.hash.slice(1);
+      queue();
     });
   });
-}
-
-function reducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-// Marks the nav link for the section currently in view. Every section is
-// watched, including those without a link (the hero, the client band, the
-// closing), so while one of them is in view no link is marked.
-function initActiveNav() {
-  const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>('#site-nav a[href^="#"]').forEach((a) => {
-    links.set(a.hash.slice(1), a);
-  });
-  const sections = [...document.querySelectorAll<HTMLElement>('main > section[id]')];
-  if (links.size === 0 || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const current = entries.find((entry) => entry.isIntersecting);
-      if (!current) return;
-      links.forEach((link, id) => {
-        if (id === current.target.id) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
-    },
-    { rootMargin: '-45% 0px -50% 0px' }
-  );
-  sections.forEach((section) => observer.observe(section));
+  for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+    window.addEventListener(type, () => (followed = undefined), { passive: true });
+  }
+  follow();
 }
 
 function init() {
   initTheme();
-  initWindowTabs();
+  initMenu();
   initActiveNav();
 }
 

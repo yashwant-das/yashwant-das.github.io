@@ -1,52 +1,58 @@
 // Renders public/og.png, the 1200 x 630 card LinkedIn, Slack and X show when
-// the site's link is shared. It is set like the hero: the mark, the name in
-// ink at display size, and the role and statement in grey, on the cream canvas.
-// Run after changing the name, role, location or statement:
+// the site's link is shared. It is set like the hero: the ruled sheet, the
+// colour bar, the headline in serif and the role and statement in grey.
+// Run after changing the name, role, location, headline, statement or avatar:
 //   node scripts/og-image.mjs
 import fs from 'fs';
 import { chromium } from '@playwright/test';
 
 const content = JSON.parse(fs.readFileSync('data/content.json', 'utf8'));
-const font = fs
-  .readFileSync('node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
-  .toString('base64');
-const mark = fs
-  .readFileSync('public/favicon.svg', 'utf8')
-  .match(/<path[^>]*\/>/g)
-  .join('');
+const base64 = (path) => fs.readFileSync(path).toString('base64');
+const face = (family, file, style = 'normal') =>
+  `@font-face { font-family: '${family}'; font-style: ${style}; src: url(data:font/woff2;base64,${base64(
+    `node_modules/@fontsource/${file}.woff2`
+  )}) format('woff2'); }`;
+const quattro = 'ia-writer-quattro/files/ia-writer-quattro-latin-400';
 
-// The light theme's tokens from css/style.css.
-const CANVAS = '#f7f7f4';
-const INK = '#26251e';
-const MUTED = '#66655e';
-
-// As in the hero: the statement starts its own line, and a one-letter word
-// ("I") is tied to the word after it.
-const tie = (s) => s.replace(/(^|\s)(\S) /g, '$1$2\u00a0');
 const escape = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// Non-breaking spaces keep "Bengaluru (IST)" on one line, as in the hero.
 const role = content.location
-  ? `${content.role} in ${content.location.replace(/ /g, '\u00a0')}.`
-  : `${content.role}.`;
+  ? `${content.role} in ${content.location.replace(/ /g, '\u00a0')}`
+  : content.role;
 const host = 'yashwant-das.github.io';
 
+// The colours are the light theme's tokens from css/style.css.
 const html = `<!doctype html><meta charset="utf-8"><style>
-  @font-face { font-family: Geist; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 100 900; }
-  html, body { margin: 0; }
-  .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 80px 88px 72px;
-    display: flex; flex-direction: column; background: ${CANVAS}; color: ${INK}; font-family: Geist; }
-  h1 { margin: 0; font-size: 80px; font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; }
-  p { margin: 28px 0 0; color: ${MUTED}; font-size: 32px; line-height: 1.4; text-wrap: pretty; }
-  p span { display: block; }
-  .site { display: flex; align-items: center; gap: 14px; margin-top: auto; color: ${MUTED}; font-size: 26px; }
-  .site svg { width: 32px; height: 32px; color: ${INK}; }
+  ${face('Heading', 'ibm-plex-serif/files/ibm-plex-serif-latin-400-normal')} ${face('Body', `${quattro}-normal`)} ${face('Body', `${quattro}-italic`, 'italic')}
+  html, body, h1, p { margin: 0; }
+  .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 32px; background: #f8f9fb;
+    color: #212427; font: 24px/1.5 'Body'; letter-spacing: -0.02em; }
+  .sheet { box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
+    border: 1px solid #ced1d3; background: #fafcfd; }
+  .bar { height: 10px; background: linear-gradient(90deg, #155dfc 35%, #168c28 0 95%, #d5442c 0); }
+  .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    padding: 0 80px; text-align: center; }
+  .role { color: #585b5e; font-size: 24px; font-style: italic; }
+  h1 { font: 400 84px/1.15 'Heading'; letter-spacing: -0.02em; }
+  .statement { color: #585b5e; font-size: 26px; text-wrap: balance; }
+  .foot { display: flex; align-items: center; gap: 18px; padding: 20px 28px;
+    border-top: 1px solid #ced1d3; color: #585b5e; font-size: 22px; }
+  .foot img { width: 56px; height: 56px; }
+  .foot b { flex: 1; color: #212427; font: 400 30px 'Heading'; letter-spacing: 0; }
 </style>
-<div class="card">
-  <h1>${escape(content.name)}</h1>
-  <p>${escape(role)}<span>${escape(tie(content.statement))}</span></p>
-  <div class="site"><svg viewBox="0 0 24 24" fill="currentColor">${mark}</svg>${escape(host)}</div>
-</div>`;
+<div class="card"><div class="sheet">
+  <div class="bar"></div>
+  <div class="hero">
+    <p class="role">${escape(role)}</p>
+    <h1>${escape(content.headline)}</h1>
+    <p class="statement">${escape(content.statement)}</p>
+  </div>
+  <div class="foot">${
+    content.avatar
+      ? `<img src="data:image/webp;base64,${base64(`public/${content.avatar}`)}" alt="">`
+      : ''
+  }<b>${escape(content.name)}</b>${escape(host)}</div>
+</div></div>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

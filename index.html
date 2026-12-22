@@ -4,10 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f7f4" />
+    <meta name="theme-color" content="#f8f9fb" />
     <!-- Apply the saved or system theme before first paint so the page never flashes. -->
     <script>
       (function () {
+        // The menu only collapses when there is a script to open it.
+        document.documentElement.classList.add('js');
         var theme;
         try {
           theme = localStorage.getItem('yd-theme');
@@ -17,27 +19,14 @@
         }
         if (theme === 'dark') {
           document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]').content = '#14120b';
+          document.querySelector('meta[name="theme-color"]').content = '#060709';
         }
       })();
     </script>
     <!--app-head-->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <!-- Safari ignores SVG favicons; these PNGs come from scripts/favicons.mjs. -->
-    <link
-      rel="icon"
-      href="/favicon.png"
-      type="image/png"
-      sizes="64x64"
-      media="(prefers-color-scheme: light)"
-    />
-    <link
-      rel="icon"
-      href="/favicon-dark.png"
-      type="image/png"
-      sizes="64x64"
-      media="(prefers-color-scheme: dark)"
-    />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/css/style.css" />
     <script type="module" src="/src/main.ts"></script>

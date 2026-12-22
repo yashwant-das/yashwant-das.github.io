@@ -1,7 +1,9 @@
 // Turns data/content.json into the page's static HTML. Runs at build time (and
 // on every dev-server request) from vite.config.ts, so the shipped page is plain
 // HTML with no client-side rendering, loading states or layout shift.
-import type { Article, PortfolioData, SectionId, Surface, Tool } from './types.ts';
+import { renderDiagram } from './diagram.ts';
+import { escapeHtml } from './html.ts';
+import type { Article, Model, PortfolioData, Project, SectionId } from './types.ts';
 
 export type IconResolver = (name: string | undefined) => string | null;
 
@@ -12,51 +14,46 @@ export interface RenderedPage {
 
 const NAV: { id: SectionId; label: string }[] = [
   { id: 'work', label: 'Work' },
+  { id: 'models', label: 'Models' },
+  { id: 'brands', label: 'Clients' },
   { id: 'toolbox', label: 'Stack' },
   { id: 'writing', label: 'Writing' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 // Socials in the hero; the first is the primary button, here and in the
-// closing contact, which carries them all. There is no email: people reach out
-// on LinkedIn.
+// closing contact. There is no email: people reach out on LinkedIn.
 const HERO_SOCIALS = ['LinkedIn', 'GitHub'];
 
-// Every link that leaves the site (and opens a new tab) ends in one of these
-// arrows, so they carry the new-tab warning for screen readers.
+const line = (cls: string, box: number, d: string) =>
+  `<svg class="${cls}" viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+
+// Every link that leaves the site opens a new tab, and warns screen readers.
 const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
-const ARROW = `<span class="arrow" aria-hidden="true">↗</span>${NEW_TAB}`;
-const RIGHT = `<span class="arrow" aria-hidden="true">→</span>${NEW_TAB}`;
+const ARROW = `${line('arrow', 12, 'M2.5 9.5l7-7M4 2.5h5.5V8')}${NEW_TAB}`;
+const CHECK = line('check', 12, 'M1.5 6.5l3 3 6-7');
+const MENU_ICON = line('icon-menu', 16, 'M1 3h14M1 8h14M1 13h14');
 
-const SUN_ICON =
-  '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
-const MOON_ICON =
-  '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>';
-
-// The wordmark's mark: a run button seen as a faceted pyramid, in the text
-// colour, with its three faces in three shades so it reads in either theme.
+// The site's mark: the initials on a plate with two more behind it, like the
+// core of the hero's diagram. The letters are outlines of Lilex Regular.
+// public/favicon.svg is the plain version for small sizes.
 const MARK =
-  '<svg class="wordmark-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 2.5 21 12H9.67Z"/><path d="M4 21.5 21 12H9.67Z" fill-opacity=".55"/><path d="M4 2.5 9.67 12 4 21.5Z" fill-opacity=".28"/></svg>';
+  '<svg class="mark" id="mark" viewBox="0 0 34 26" aria-hidden="true" focusable="false"><path class="mark-plate far" d="M6.5 6.5h27v19h-27z"/><path class="mark-plate near" d="M3.5 3.5h27v19h-27z"/><path class="mark-plate" d="M.5.5h27v19H.5z"/><path class="mark-letters" d="M9.61 14.75L9.61 11.02L6.33 5.25L7.64 5.25L9 7.73L10.16 9.89L10.21 9.89L11.39 7.73L12.75 5.25L14.03 5.25L10.75 11.02L10.75 14.75zM15.56 5.25L18.21 5.25Q19.95 5.25 20.81 6.45Q21.67 7.66 21.67 10Q21.67 12.34 20.81 13.55Q19.95 14.75 18.21 14.75L15.56 14.75zM18.16 13.76Q19.29 13.76 19.87 12.95Q20.46 12.16 20.46 10.73L20.46 9.27Q20.46 7.84 19.87 7.03Q19.29 6.24 18.16 6.24L16.7 6.24L16.7 13.76z"/></svg>';
 
-// A one-letter word ("I", "a") never ends a line: a no-break space ties it to
-// the word after it.
-export function tieShortWords(text: string): string {
-  return text.replace(/(^|\s)(\S) /g, '$1$2\u00a0');
-}
+const THEMES = [
+  {
+    id: 'light',
+    label: 'Light',
+    icon: '<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/>',
+  },
+  { id: 'dark', label: 'Dark', icon: '<path d="M13.5 9.5a6 6 0 1 1-7-7 5 5 0 0 0 7 7Z"/>' },
+  { id: 'system', label: 'System', icon: '<path d="M2 3h12v8H2zM6 14h4M8 11v3"/>' },
+];
 
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-// An icon can be inlined several times (a hero pill, a hidden window panel),
-// so ids inside it, such as a mask's, get a per-copy suffix. Otherwise every
-// copy would point at the first, which may sit in a hidden element and not paint.
 let iconCopy = 0;
 
+// Icons are decorative (their names are in the text beside them), and one icon
+// can appear several times, so each copy gets its own ids.
 function decorate(svg: string | null): string {
   if (!svg) return '';
   const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1] as string);
@@ -73,44 +70,7 @@ function decorate(svg: string | null): string {
   return out;
 }
 
-// Tool logos repeat across the windows (a project's README, Current focus, the
-// tool's group), so each is defined once as a <symbol> in a sprite at the top
-// of the page and every copy is a <use>. Paint attributes on the source's root
-// move to a <g>, and ids inside get the symbol's prefix so icons can't collide.
-const symbols = new Map<string, string>();
-
-function useIcon(name: string, svg: string): string {
-  const id = `icon-${name.replace(/[^a-z0-9-]/gi, '-')}`;
-  if (!symbols.has(id)) {
-    const [, attrs = '', inner = ''] = svg.match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>$/) ?? [];
-    const viewBox = attrs.match(/viewBox="[^"]*"/)?.[0] ?? '';
-    const paint = attrs
-      .replace(/\s(?:xmlns(?::\w+)?|viewBox|width|height|id|class|version)="[^"]*"/g, '')
-      .trim();
-    let body = inner;
-    for (const [, own] of inner.matchAll(/\bid="([^"]+)"/g)) {
-      body = body
-        .replaceAll(`id="${own}"`, `id="${id}-${own}"`)
-        .replaceAll(`url(#${own})`, `url(#${id}-${own})`)
-        .replaceAll(`href="#${own}"`, `href="#${id}-${own}"`);
-    }
-    symbols.set(
-      id,
-      `<symbol id="${id}" ${viewBox}>${paint ? `<g ${paint}>${body}</g>` : body}</symbol>`
-    );
-  }
-  return `<svg aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
-}
-
-function renderSprite(): string {
-  return symbols.size > 0
-    ? `<svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">${[...symbols.values()].join('')}</svg>`
-    : '';
-}
-
-// As on cursor.com, every logo in the band is set to one height and centred
-// in its tile. The aspect ratio gives it its width, and a wordmark too wide for
-// its tile shrinks to fit (see .brand-logo in css/style.css).
+// Every client logo is set to one height. The aspect ratio gives it its width.
 function logoRatio(svg: string): string {
   const box = svg
     .match(/viewBox="([^"]+)"/)?.[1]
@@ -129,339 +89,272 @@ function external(url: string): string {
   return `href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"`;
 }
 
-// Social links lead with the logo whose slug is the label in lower case
-// (LinkedIn -> linkedin), so a new network only needs an icon to get a logo.
-function socialButton(label: string, url: string, icon: IconResolver, primary = false): string {
-  const svg = icon(label.toLowerCase());
-  return `<a class="btn ${primary ? 'btn-primary' : 'btn-secondary'}" ${external(url)}>${
-    svg ? `<span class="btn-icon">${decorate(svg)}</span>` : ''
-  }<span>${escapeHtml(label)}${ARROW}</span></a>`;
+// A profile's logo is the one named after its label (Hugging Face -> huggingface).
+function profileLogo(icon: IconResolver, profile: string): string {
+  return decorate(icon(profile.toLowerCase().replace(/\s/g, '')));
 }
 
-function sectionHeader(id: string, title: string): string {
-  return `<h2 class="section-title" id="${id}-title">${escapeHtml(title)}</h2>`;
+// A button to a profile leads with that site's logo. One to a single project or
+// model has no logo, and ends in the arrow instead.
+function button(
+  logo: string,
+  label: string,
+  url: string,
+  { primary = false, context = '' }: { primary?: boolean; context?: string } = {}
+): string {
+  const text = context
+    ? label.replace(' ', `<span class="sr-only"> ${escapeHtml(context)}</span> `)
+    : label;
+  return `<a class="btn${primary ? ' btn-primary' : ''}" ${external(url)}>${logo}<span>${text}</span>${logo ? NEW_TAB : ARROW}</a>`;
 }
 
-function renderHeader(data: PortfolioData, visible: Set<SectionId>): string {
-  const links = NAV.filter((item) => visible.has(item.id))
-    .map((item) => `<a href="#${item.id}">${item.label}</a>`)
-    .join('');
+// The sidebar: on a wide window it stays put beside the page; on a small one it
+// is a bar across the top, with the links and theme switch behind a menu button.
+function renderSidebar(data: PortfolioData, visible: Set<SectionId>): string {
+  const links = [
+    '<li><a href="#top" aria-current="true"><span>Home</span></a></li>',
+    ...NAV.filter((item) => visible.has(item.id)).map(
+      (item) => `<li><a href="#${item.id}"><span>${item.label}</span></a></li>`
+    ),
+  ].join('');
 
-  return `<header class="site-header">
-  <div class="container header-inner">
-    <a class="wordmark" href="#top">${MARK}<span class="wordmark-name">${escapeHtml(data.name)}</span></a>
-    <nav class="site-nav" id="site-nav" aria-label="Sections">${links}</nav>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-      ${SUN_ICON}${MOON_ICON}
-    </button>
-  </div>
-</header>`;
+  return `<header class="sidebar" id="sidebar">
+    <a class="brand" href="#top">${MARK}<span>${escapeHtml(data.name)}</span></a>
+    <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">${MENU_ICON}</button>
+    <div class="menu" id="menu">
+      <nav id="site-nav" aria-label="Sections"><ul role="list">${links}</ul></nav>
+      ${renderBranches()}
+      <div class="theme-switch" role="group" aria-label="Theme">${THEMES.map(
+        (t) =>
+          `<button type="button" data-theme-choice="${t.id}" aria-pressed="${t.id === 'system'}" aria-label="${t.label}" title="${t.label}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">${t.icon}</svg></button>`
+      ).join('')}</div>
+    </div>
+  </header>`;
 }
 
-// A platform with a wordmark logo (Samsung, Roku) shows the logo in place of
-// that part of its name, at text height, and keeps the whole name for screen
-// readers. Otherwise a small icon leads the name.
-function renderPlatform(s: Surface, icon: IconResolver): string {
-  const svg = icon(s.icon);
-  if (svg && s.wordmark && s.name.startsWith(s.wordmark)) {
-    const rest = s.name.slice(s.wordmark.length).trim();
-    return `<li><span class="platform-wordmark">${decorate(svg)}</span><span class="sr-only">${escapeHtml(s.wordmark)}${rest ? ' ' : ''}</span>${escapeHtml(rest)}</li>`;
-  }
-  return `<li>${svg ? `<span class="platform-icon">${decorate(svg)}</span>` : ''}${escapeHtml(s.name)}</li>`;
+// The dots on each branch, in rows from the top. A branch leaves the one before
+// it one row above its own first dot, where that one has a dot too, and the
+// gaps between dots grow on the way down.
+const BRANCHES = [
+  [0, 3, 7, 12, 18, 24, 31, 38, 46, 55, 64],
+  [1, 5, 10],
+  [6, 9, 14, 20, 27, 34, 41, 49, 58, 67],
+  [10, 15, 21, 28, 35, 43, 52, 61],
+  [16, 22, 29, 36, 44, 53, 62],
+  [23, 30, 37, 45, 54, 63],
+  [31, 38, 47, 56, 65],
+  [39, 48, 57, 66],
+];
+
+// A number from 0 to 1 that looks random but is the same in every build.
+function scatter(seed: number): number {
+  const n = Math.sin(seed * 12.9898) * 43758.5453;
+  return n - Math.floor(n);
 }
 
-// The platforms tested on, with their icons: the widest proof of the
-// statement, so it sits in the hero.
-function renderPlatforms(data: PortfolioData, icon: IconResolver): string {
-  const surfaces = data.surfaces ?? [];
-  return `<div class="platforms">
-        <p class="platforms-label" id="platforms-label">Tested on</p>
-        <ul class="platform-list" role="list" aria-labelledby="platforms-label">
-          ${surfaces.map((s) => renderPlatform(s, icon)).join('')}
-        </ul>
-      </div>`;
+// Test branches running down from the menu, purely as decoration. Each node
+// glows now and then in one of the mark's colours, at a pace of its own.
+function renderBranches(): string {
+  const height = 1600;
+  const x = (branch: number) => branch * 20 + 20.5;
+  const y = (row: number) => row * 22 + 48;
+  const lines = BRANCHES.map(([first], i) => {
+    const from = i === 0 ? y(0) - 15 : y(first! - 1);
+    // The second branch joins the first again; the rest run on.
+    const end = i === 1 ? `V${y(17)}L${x(0)} ${y(18)}` : `V${height}`;
+    return `M${x(i) - 20} ${from}L${x(i)} ${y(first!)}${end}`;
+  }).join('');
+  const colours = ['test', 'pass', 'bug'];
+  const dots = BRANCHES.flatMap((rows, i) =>
+    rows.map((row) => {
+      const seed = i * 100 + row + 1;
+      const at = `cx="${x(i)}" cy="${y(row)}" r="2.5"`;
+      const colour = colours[Math.floor(scatter(seed) * 3)];
+      const pace = 9 + scatter(seed + 0.3) * 8;
+      const start = scatter(seed + 0.6) * pace;
+      return `<circle ${at}/><circle class="glow ${colour}" ${at} style="animation-duration:${pace.toFixed(1)}s;animation-delay:-${start.toFixed(1)}s"/>`;
+    })
+  ).join('');
+  return `<div class="branches" aria-hidden="true"><svg width="180" height="${height}" viewBox="0 0 180 ${height}" focusable="false"><path d="M0.5 0V${height}${lines}"/>${dots}</svg></div>`;
 }
 
-function renderHero(data: PortfolioData, icon: IconResolver, visible: Set<SectionId>): string {
+function renderHero(data: PortfolioData, visible: Set<SectionId>, icon: IconResolver): string {
   const socials = data.contact.socials ?? {};
   // Non-breaking spaces keep "Bengaluru (IST)" on one line.
   const role = data.location
-    ? `${data.role} in ${data.location.replace(/ /g, '\u00a0')}.`
-    : `${data.role}.`;
-  const links = HERO_SOCIALS.filter((label) => socials[label]);
-  const actions =
-    visible.has('contact') && links.length > 0
-      ? `<div class="hero-actions">
-        ${links.map((label, i) => socialButton(label, socials[label] ?? '', icon, i === 0)).join('\n        ')}
-      </div>`
-      : '';
+    ? `${data.role} in ${data.location.replace(/ /g, '\u00a0')}`
+    : data.role;
+  const actions = HERO_SOCIALS.filter((label) => socials[label])
+    .map((label, i) =>
+      button(profileLogo(icon, label), label, socials[label] ?? '', { primary: i === 0 })
+    )
+    .join('');
 
-  // As on cursor.com, the hero is one two-tone block at headline size: the
-  // name in ink, then role and statement in grey. The work window
-  // right below is the page's focal point.
-  return `<section class="hero" id="top" aria-labelledby="hero-name">
-    <div class="container">
-      ${
-        data.avatar
-          ? `<img class="hero-avatar" src="/${escapeHtml(data.avatar)}" alt="Portrait of ${escapeHtml(data.name)}" width="48" height="48" decoding="async" />`
-          : ''
-      }
-      <div class="hero-text">
-        <h1 class="hero-name" id="hero-name">${escapeHtml(data.name)}</h1>
-        <p class="hero-lede"><span class="hero-role">${escapeHtml(role)}</span> <span class="hero-statement">${escapeHtml(tieShortWords(data.statement))}</span></p>
+  return `<section class="hero-section" id="top" aria-labelledby="hero-title">
+      <div class="hero">
+        <p class="hero-role">${escapeHtml(role)}</p>
+        <h1 id="hero-title">${escapeHtml(data.headline)}</h1>
+        <p class="hero-statement">${escapeHtml(data.statement)}</p>
+        ${visible.has('contact') && actions ? `<div class="actions">${actions}</div>` : ''}
       </div>
-      ${
-        data.status
-          ? `<p class="status"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(data.status)}</p>`
-          : ''
-      }
-      ${actions}
-      ${visible.has('surfaces') ? renderPlatforms(data, icon) : ''}
-    </div>
-  </section>`;
+      ${visible.has('diagram') && data.diagram ? renderDiagram(data.diagram) : ''}
+    </section>`;
 }
 
-// Client logos in one row.
-function renderBrands(data: PortfolioData, icon: IconResolver): string {
-  const all = (data.brands?.items ?? []).filter((b) => !b.disabled);
-  const clients = all.filter((b) => b.kind === 'client');
-  const wall = clients.length > 0 ? clients : all;
-
-  const tiles = wall
-    .map((brand) => {
-      const svg = icon(brand.logo);
-      const inner = svg
-        ? `<span class="brand-logo"${logoRatio(svg)}>${decorate(svg)}</span><span class="sr-only">${escapeHtml(brand.name)}</span>`
-        : `<span class="brand-word">${escapeHtml(brand.name)}</span>`;
-      return `<li class="brand" data-kind="${brand.kind}" title="${escapeHtml(brand.name)}">${inner}</li>`;
-    })
-    .join('\n        ');
-
-  // A cursor.com logo band: one small centred caption over a row of tiles.
-  return `<section class="section section-brands" id="brands" aria-labelledby="brands-title">
-    <div class="container">
-      <h2 class="brands-title" id="brands-title">${clients.length > 0 ? 'Tested for these clients' : 'Worked with'}</h2>
-      <ul class="brand-row" role="list" style="--count: ${wall.length}">
-        ${tiles}
-      </ul>
-    </div>
-  </section>`;
-}
-
-/* --------------------------------------------------------------------------
-   Feature blocks, after cursor.com: two-tone text on one side and an app
-   window on a tinted panel on the other. The window is a real control: its
-   sidebar is a tab list (click or arrow keys, see src/main.ts) that swaps the
-   main pane. On a phone the sidebar becomes a row of tabs above the pane.
-   -------------------------------------------------------------------------- */
-
-interface WindowTab {
-  title: string;
-  sub?: string;
-  count?: number;
-  panel: string;
-}
-
-function renderWindow(id: string, name: string, label: string, tabs: WindowTab[]): string {
-  const list = tabs
-    .map(
-      (
-        tab,
-        i
-      ) => `<button class="window-tab" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
-              <span class="window-tab-title" data-title="${escapeHtml(tab.title)}">${escapeHtml(tab.title)}</span>${
-                // Hidden from screen readers: it repeats the README's "Built with".
-                tab.sub
-                  ? `<span class="window-tab-sub" aria-hidden="true">${escapeHtml(tab.sub)}</span>`
-                  : ''
-              }${
-                tab.count !== undefined
-                  ? `<span class="window-tab-count"><span class="sr-only">, </span>${tab.count}<span class="sr-only"> tools</span></span>`
-                  : ''
-              }
-            </button>`
-    )
-    .join('\n            ');
-  const panels = tabs
-    .map(
-      (
-        tab,
-        i
-      ) => `<div class="window-panel" role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" tabindex="0"${i === 0 ? '' : ' hidden'}>
-            ${tab.panel}
-          </div>`
-    )
-    .join('\n          ');
-
-  return `<div class="window" data-tabs>
-        <div class="window-bar"><span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="window-name">${escapeHtml(name)}</span></div>
-        <div class="window-body">
-          <div class="window-side">
-            <p class="window-label" id="${id}-label">${escapeHtml(label)}<span>${tabs.length}</span></p>
-            <div class="window-tabs" role="tablist" aria-orientation="vertical" aria-labelledby="${id}-label">
-            ${list}
-            </div>
-          </div>
-          <div class="window-main">
-          ${panels}
-          </div>
-        </div>
-      </div>`;
-}
-
-// One file tab and a breadcrumb, like the top of an editor pane.
-function editorHead(file: string, crumb: string): string {
-  return `<div class="editor-tabs"><span class="editor-tab">${escapeHtml(file)}</span></div>
-            <p class="editor-crumb">${escapeHtml(crumb)}<span aria-hidden="true">›</span>${escapeHtml(file)}</p>`;
-}
-
-function toolList(names: string[], tools: Map<string, Tool>, icon: IconResolver): string {
-  return `<ul class="doc-tools" role="list">${names
-    .map((name) => {
-      const iconName = tools.get(name)?.icon;
-      const svg = icon(iconName);
-      return `<li>${svg && iconName ? `<span class="doc-tool-icon">${useIcon(iconName, svg)}</span>` : ''}${escapeHtml(name)}</li>`;
-    })
-    .join('')}</ul>`;
-}
-
-function featureBlock(
-  id: string,
-  title: string,
-  lede: string,
-  media: string,
-  reverse = false,
-  link = ''
-): string {
+// A section: a hatched gap, a header with an optional line and link, then the body.
+function section(id: SectionId, title: string, body: string, intro = '', link = ''): string {
   return `<section class="section" id="${id}" aria-labelledby="${id}-title">
-    <div class="container">
-      <div class="feature${reverse ? ' feature-reverse' : ''}">
-        <div class="feature-text">
-          <h2 class="feature-title" id="${id}-title">${escapeHtml(title)}</h2>
-          <p class="feature-lede">${escapeHtml(lede)}</p>${link}
+      <div class="section-head">
+        <div>
+          <h2 id="${id}-title">${escapeHtml(title)}</h2>
+          ${intro ? `<p>${escapeHtml(intro)}</p>` : ''}
         </div>
-        <div class="feature-media">
-      ${media}
-        </div>
+        ${link}
       </div>
-    </div>
-  </section>`;
+      ${body}
+    </section>`;
+}
+
+function renderProject(p: Project): string {
+  // The title says what it does; the link's accessible name says which repo.
+  const repo = p.code.split('/').pop() ?? p.title;
+  return `<li class="card">
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.description)}</p>
+          ${p.result ? `<p class="result">${CHECK}<span>${escapeHtml(p.result)}</span></p>` : ''}
+          ${p.stack?.length ? `<p class="card-stack">${escapeHtml(p.stack.join(', '))}</p>` : ''}
+          ${button('', 'View on GitHub', p.code, { context: repo })}
+        </li>`;
 }
 
 function renderWork(data: PortfolioData, icon: IconResolver): string {
   const projects = (data.projects ?? []).filter((p) => !p.disabled);
-  const tools = new Map((data.toolbox?.items ?? []).map((t) => [t.name, t]));
   const github = data.contact.socials?.GitHub;
-
-  const tabs = projects.map((p) => ({
-    title: p.title,
-    sub: p.stack?.join(', '),
-    panel: `${editorHead('README.md', p.title)}
-            <div class="doc">
-              <h3 class="doc-title">${escapeHtml(p.title)}</h3>
-              <p class="doc-text">${escapeHtml(p.description)}</p>
-              ${p.stack?.length ? `<p class="doc-head">Built with</p>${toolList(p.stack, tools, icon)}` : ''}
-              <a class="text-link doc-link" ${external(p.code)}><span>View<span class="sr-only"> ${escapeHtml(p.title)}</span> on GitHub</span>${RIGHT}</a>
-            </div>`,
-  }));
-
-  return featureBlock(
+  return section(
     'work',
     'Selected work',
-    `${projects.length} open-source projects on GitHub. Pick one to see what it does and what it is built with.`,
-    renderWindow('work', 'yashwant-das', 'Repositories', tabs),
-    false,
-    // As on cursor.com, a text link closes the block's text.
-    github
-      ? `\n          <a class="text-link feature-link" ${external(github)}>All projects on GitHub${RIGHT}</a>`
-      : ''
+    `<ul class="cards" role="list">${projects.map(renderProject).join('')}</ul>`,
+    data.intros?.work,
+    github ? button(profileLogo(icon, 'GitHub'), 'All projects on GitHub', github) : ''
   );
 }
 
-// Current focus leads the window's tabs, then every toolbox group.
-function renderStack(data: PortfolioData, icon: IconResolver): string {
+// One bar per measure. The last is the current result, and marks what it gained
+// on the one before it, in percentage points.
+function renderMeasure(
+  { label, value }: Model['measures'][number],
+  i: number,
+  all: Model['measures']
+) {
+  const now = i === all.length - 1;
+  const gain = now && i > 0 ? Math.round((value - all[i - 1]!.value) * 10) / 10 : 0;
+  const bar = (share: number, cls = '') => `<span${cls} style="width: ${share}%"></span>`;
+  const [bars, note] =
+    gain > 0
+      ? [
+          bar(value - gain) + bar(gain, ' class="gain"'),
+          `<span class="gain">+${gain}<span class="sr-only"> points, to</span></span> `,
+        ]
+      : [bar(value), ''];
+  return `<div${now ? ' class="now"' : ''}><dt>${escapeHtml(label)}</dt><dd><span class="track" aria-hidden="true">${bars}</span><span class="value">${note}${value}%</span></dd></div>`;
+}
+
+function renderModel(m: Model): string {
+  return `<li class="card">
+          <h3>${escapeHtml(m.title)}</h3>
+          <p class="model-name">${escapeHtml(m.name)}</p>
+          <p>${escapeHtml(m.description)}</p>
+          <dl class="bars">${m.measures.map(renderMeasure).join('')}</dl>
+          ${button('', 'View on Hugging Face', m.url, { context: m.name })}
+        </li>`;
+}
+
+function renderModels(data: PortfolioData, icon: IconResolver): string {
+  const models = (data.models ?? []).filter((m) => !m.disabled);
+  const profile = data.contact.socials?.['Hugging Face'];
+  return section(
+    'models',
+    'Fine-tuned models',
+    `<ul class="cards" role="list">${models.map(renderModel).join('')}</ul>`,
+    data.intros?.models,
+    profile ? button(profileLogo(icon, 'Hugging Face'), 'Models on Hugging Face', profile) : ''
+  );
+}
+
+function renderBrands(data: PortfolioData, icon: IconResolver): string {
+  const tiles = clientsOf(data)
+    .map((brand) => {
+      const svg = icon(brand.logo);
+      return `<li>${
+        svg
+          ? `<span class="brand-logo"${logoRatio(svg)}>${decorate(svg)}</span><span class="sr-only">${escapeHtml(brand.name)}</span>`
+          : `<span>${escapeHtml(brand.name)}</span>`
+      }</li>`;
+    })
+    .join('');
+  return section('brands', 'Clients', `<ul class="cells brands" role="list">${tiles}</ul>`);
+}
+
+function clientsOf(data: PortfolioData) {
+  return (data.brands?.items ?? []).filter((b) => !b.disabled && b.kind === 'client');
+}
+
+function renderStack(data: PortfolioData): string {
   const items = (data.toolbox?.items ?? []).filter((t) => !t.disabled);
-  const tools = new Map(items.map((t) => [t.name, t]));
-  const focus = items.filter((t) => t.focus);
-  const groups = (data.toolbox?.groups ?? [])
+  const rows = (data.toolbox?.groups ?? [])
     .map((group) => ({
       label: group.label,
       names: items.filter((t) => t.group === group.id).map((t) => t.name),
     }))
-    .filter((g) => g.names.length > 0);
-  const all = [
-    ...(focus.length > 0 ? [{ label: 'Current focus', names: focus.map((t) => t.name) }] : []),
-    ...groups,
-  ];
-
-  const tabs = all.map((g) => ({
-    title: g.label,
-    count: g.names.length,
-    panel: `${editorHead('toolbox.json', 'Stack')}
-            <div class="doc">
-              <h3 class="doc-title">${escapeHtml(g.label)}</h3>
-              ${toolList(g.names, tools, icon)}
-            </div>`,
-  }));
-
-  return featureBlock(
-    'toolbox',
-    'Stack',
-    `What I work with most right now, and the full toolbox of ${items.length} tools.`,
-    renderWindow('stack', 'toolbox.json', 'Groups', tabs),
-    true
-  );
+    .filter((g) => g.names.length > 0)
+    .map(
+      (g) => `<div><dt>${escapeHtml(g.label)}</dt><dd>${escapeHtml(g.names.join(', '))}</dd></div>`
+    )
+    .join('');
+  return section('toolbox', 'Stack', `<dl class="stack">${rows}</dl>`, data.intros?.toolbox);
 }
 
 function renderArticle(article: Article): string {
-  return `<li>
-          <a class="row" ${external(article.url)}>
-            <span class="row-main">
-              <span class="row-title">${escapeHtml(article.title)}</span>
-              ${article.description ? `<span class="row-desc">${escapeHtml(article.description)}</span>` : ''}
-            </span>
-            <span class="row-meta">${ARROW}</span>
-          </a>
-        </li>`;
+  return `<li><a class="row" ${external(article.url)}>
+            <span class="row-main"><span class="row-title">${escapeHtml(article.title)}</span>${
+              article.description
+                ? ` <span class="row-desc">${escapeHtml(article.description)}</span>`
+                : ''
+            }</span>${ARROW}
+          </a></li>`;
 }
 
-function renderWriting(data: PortfolioData): string {
+function renderWriting(data: PortfolioData, icon: IconResolver): string {
   const articles = (data.articles ?? []).filter((a) => !a.disabled);
   const medium = data.contact.socials?.Medium;
-  return `<section class="section" id="writing" aria-labelledby="writing-title">
-    <div class="container">
-      ${sectionHeader('writing', 'Writing')}
-      <ol class="rows" role="list">
-        ${articles.map(renderArticle).join('\n        ')}
-      </ol>
-      ${medium ? `<a class="text-link" ${external(medium)}>More on Medium${RIGHT}</a>` : ''}
-    </div>
-  </section>`;
+  return section(
+    'writing',
+    'Writing',
+    `<ul class="rows" role="list">${articles.map(renderArticle).join('')}</ul>`,
+    '',
+    medium ? button(profileLogo(icon, 'Medium'), 'More on Medium', medium) : ''
+  );
 }
 
 // The page ends where a reader who got this far wants to act: on contact.
-// The page closes the way cursor.com's does: one large line and the action.
 function renderContact(data: PortfolioData, icon: IconResolver): string {
-  const socials = Object.entries(data.contact.socials ?? {})
-    .map(([label, url]) => socialButton(label, url, icon, label === HERO_SOCIALS[0]))
-    .join('\n        ');
+  const socials = data.contact.socials ?? {};
+  const main = HERO_SOCIALS[0] ?? '';
+  const profiles = Object.entries(socials)
+    .map(([label, url]) => {
+      const svg = profileLogo(icon, label);
+      return `<li><a ${external(url)}>${svg ? `<span class="profile-logo">${svg}</span>` : ''}<span>${escapeHtml(label)}</span>${NEW_TAB}</a></li>`;
+    })
+    .join('');
 
-  return `<section class="closing" id="contact" aria-labelledby="contact-title">
-    <div class="container">
-      <h2 class="closing-title" id="contact-title">Get in touch.</h2>
-      <div class="closing-actions" id="social-list">
-        ${socials}
+  return `<section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="closing">
+        <h2 id="contact-title">Get in touch</h2>
+        ${data.intros?.contact ? `<p>${escapeHtml(data.intros.contact)}</p>` : ''}
+        ${socials[main] ? `<div class="actions">${button(profileLogo(icon, main), `Message me on ${main}`, socials[main], { primary: true })}</div>` : ''}
       </div>
-    </div>
-  </section>`;
-}
-
-function renderFooter(data: PortfolioData): string {
-  return `<footer class="site-footer">
-  <div class="container">
-    <p class="footer-base">© ${new Date().getFullYear()} ${escapeHtml(data.name)}</p>
-  </div>
-</footer>`;
+      <ul class="cells profiles" id="social-list" role="list">${profiles}</ul>
+    </section>`;
 }
 
 const SITE_URL = 'https://yashwant-das.github.io/';
@@ -500,36 +393,41 @@ function renderHead(data: PortfolioData): string {
 }
 
 export function renderPage(data: PortfolioData, icon: IconResolver): RenderedPage {
-  symbols.clear();
-  const hasBrands = (data.brands?.items ?? []).some((b) => !b.disabled);
-  const hasTools = (data.toolbox?.items ?? []).some((t) => !t.disabled);
-  const hasWork = (data.projects ?? []).some((p) => !p.disabled);
-  const hasWriting = (data.articles ?? []).some((a) => !a.disabled);
-  const hasContact = Object.keys(data.contact.socials ?? {}).length > 0;
-
-  const visible = new Set<SectionId>();
-  if (isVisible(data, 'brands', hasBrands)) visible.add('brands');
-  if (isVisible(data, 'toolbox', hasTools)) visible.add('toolbox');
-  if (isVisible(data, 'surfaces', (data.surfaces ?? []).length > 0)) visible.add('surfaces');
-  if (isVisible(data, 'work', hasWork)) visible.add('work');
-  if (isVisible(data, 'writing', hasWriting)) visible.add('writing');
-  if (isVisible(data, 'contact', hasContact)) visible.add('contact');
+  const hasContent: Record<SectionId, boolean> = {
+    diagram: data.diagram !== undefined,
+    work: (data.projects ?? []).some((p) => !p.disabled),
+    models: (data.models ?? []).some((m) => !m.disabled),
+    brands: clientsOf(data).length > 0,
+    toolbox: (data.toolbox?.items ?? []).some((t) => !t.disabled),
+    writing: (data.articles ?? []).some((a) => !a.disabled),
+    contact: Object.keys(data.contact.socials ?? {}).length > 0,
+  };
+  const visible = new Set(
+    (Object.keys(hasContent) as SectionId[]).filter((id) => isVisible(data, id, hasContent[id]))
+  );
 
   const sections = [
-    renderHero(data, icon, visible),
+    renderHero(data, visible, icon),
     visible.has('work') ? renderWork(data, icon) : '',
+    visible.has('models') ? renderModels(data, icon) : '',
     visible.has('brands') ? renderBrands(data, icon) : '',
-    visible.has('toolbox') ? renderStack(data, icon) : '',
-    visible.has('writing') ? renderWriting(data) : '',
+    visible.has('toolbox') ? renderStack(data) : '',
+    visible.has('writing') ? renderWriting(data, icon) : '',
     visible.has('contact') ? renderContact(data, icon) : '',
   ].filter(Boolean);
 
-  const body = `${renderSprite()}
-${renderHeader(data, visible)}
-<main id="main">
-  ${sections.join('\n\n  ')}
-</main>
-${renderFooter(data)}`;
+  const body = `<div class="page">
+  ${renderSidebar(data, visible)}
+  <div class="sheet">
+    <div class="sections">
+      <div class="stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+      <main id="main">
+      ${sections.join('\n\n      ')}
+      </main>
+      <footer><p class="small-print">© ${new Date().getFullYear()} ${escapeHtml(data.name)}</p></footer>
+    </div>
+  </div>
+</div>`;
 
   return { head: renderHead(data), body };
 }
