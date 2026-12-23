@@ -18,8 +18,8 @@ npm run validate   # build (with type and content checks), lint, Playwright test
 
 Everything personal lives in `data/content.json`. Your editor autocompletes it from `data/schema.json`, and the build fails if it's invalid.
 
-- **Hero and diagram:** edit `headline`, `statement` and `diagram`. The diagram takes four sources, four steps and five checks.
-- **Logos:** set a client's `logo` to a [Simple Icons](https://simpleicons.org) slug, or to the name of a single-colour SVG in `src/icons/`.
+- **Hero and diagram:** edit `headline`, `statement` and `diagram`. The diagram takes four sources, three steps and five checks.
+- **Logos:** set a company's or client's `logo` to a [Simple Icons](https://simpleicons.org) slug, or to the name of a single-colour SVG in `src/icons/`.
 - **Toolbox:** each item needs a unique `name` and a `group`.
 - **Project stacks:** list each project's tools in `stack`, using toolbox item names; the build fails on a name the toolbox doesn't have.
 - **Selected work:** mirror the repositories pinned on GitHub, each with a `title` that says what it does and a one-line `result`.

@@ -285,7 +285,7 @@ function renderModels(data: PortfolioData, icon: IconResolver): string {
 }
 
 function renderBrands(data: PortfolioData, icon: IconResolver): string {
-  const tiles = clientsOf(data)
+  const tiles = brandsOf(data)
     .map((brand) => {
       const svg = icon(brand.logo);
       return `<li>${
@@ -295,11 +295,15 @@ function renderBrands(data: PortfolioData, icon: IconResolver): string {
       }</li>`;
     })
     .join('');
-  return section('brands', 'Clients', `<ul class="cells brands" role="list">${tiles}</ul>`);
+  return section(
+    'brands',
+    'Companies and clients',
+    `<ul class="cells brands" role="list">${tiles}</ul>`
+  );
 }
 
-function clientsOf(data: PortfolioData) {
-  return (data.brands?.items ?? []).filter((b) => !b.disabled && b.kind === 'client');
+function brandsOf(data: PortfolioData) {
+  return (data.brands?.items ?? []).filter((b) => !b.disabled);
 }
 
 function renderStack(data: PortfolioData): string {
@@ -400,7 +404,7 @@ export function renderPage(data: PortfolioData, icon: IconResolver): RenderedPag
     diagram: data.diagram !== undefined,
     work: (data.projects ?? []).some((p) => !p.disabled),
     models: (data.models ?? []).some((m) => !m.disabled),
-    brands: clientsOf(data).length > 0,
+    brands: brandsOf(data).length > 0,
     toolbox: (data.toolbox?.items ?? []).some((t) => !t.disabled),
     writing: (data.articles ?? []).some((a) => !a.disabled),
     contact: Object.keys(data.contact.socials ?? {}).length > 0,

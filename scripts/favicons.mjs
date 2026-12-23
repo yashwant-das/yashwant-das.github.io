@@ -8,7 +8,7 @@ const mark = fs.readFileSync('public/favicon.svg', 'utf8');
 const icons = [
   { file: 'public/favicon.png', size: 64, padding: 0 },
   // iOS rounds the corners itself, so the blue runs to the edges around the letters.
-  { file: 'public/apple-touch-icon.png', size: 180, padding: 18 },
+  { file: 'public/apple-touch-icon.png', size: 180, padding: 6 },
 ];
 
 const browser = await chromium.launch();
