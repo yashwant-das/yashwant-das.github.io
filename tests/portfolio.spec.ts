@@ -7,7 +7,7 @@ import type { PortfolioData } from '../src/types.ts';
 // never breaks a test that is only checking that data reaches the page.
 const content = JSON.parse(readFileSync('data/content.json', 'utf8')) as PortfolioData;
 
-const clients = (content.brands?.items ?? []).filter((b) => !b.disabled && b.kind === 'client');
+const brands = (content.brands?.items ?? []).filter((b) => !b.disabled);
 const tools = (content.toolbox?.items ?? []).filter((t) => !t.disabled);
 const groups = (content.toolbox?.groups ?? []).filter((g) => tools.some((t) => t.group === g.id));
 const projects = (content.projects ?? []).filter((p) => !p.disabled);
@@ -249,10 +249,10 @@ test.describe('Portfolio', () => {
     }
   });
 
-  test('shows client logos at one height', async ({ page }) => {
+  test('shows company and client logos at one height', async ({ page }) => {
     const tiles = page.locator('#brands li');
-    await expect(tiles).toHaveCount(clients.length);
-    for (const [i, brand] of clients.entries()) {
+    await expect(tiles).toHaveCount(brands.length);
+    for (const [i, brand] of brands.entries()) {
       // Logos carry an sr-only name; fallbacks show the name as text.
       await expect(tiles.nth(i)).toContainText(brand.name);
       if (brand.logo) await expect(tiles.nth(i).locator('svg')).toHaveCount(1);

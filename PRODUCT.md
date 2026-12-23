@@ -12,7 +12,7 @@ Tech recruiters, engineering hiring managers and peer test architects, usually c
 
 ## Product Purpose
 
-A calm personal site, deliberately not a resume. In under a minute it shows who Yashwant Das is (a lead QA engineer and test automation architect in Bengaluru), the current focus on agentic QA engineering, the projects and models behind it, past clients and the tools used, and how to get in touch.
+A calm personal site, deliberately not a resume. In under a minute it shows who Yashwant Das is (a lead QA engineer and test automation architect in Bengaluru), the current focus on agentic QA engineering, the projects and models behind it, past companies and clients, the tools used, and how to get in touch.
 
 ## Brand Commitments
 

@@ -14,8 +14,8 @@
   "location": "Bengaluru (IST)",
   "avatar": "assets/avatars/avatar.webp",
   "headline": "Agentic QA engineering",
-  "statement": "I evaluate AI agents, RAG apps and models, and use agents to write, run and repair tests. Backed by 12+ years of testing apps on phones, TVs and consoles.",
-  "description": "Lead QA engineer in Bengaluru working on agentic QA: evaluating AI agents, RAG apps and models, and using agents to write, run and repair tests.",
+  "statement": "I evaluate AI agents, RAG apps and LLMs, and use agents to write, run and repair tests. Backed by 12+ years of testing web, mobile and TV apps, and their APIs.",
+  "description": "Lead QA engineer in Bengaluru working on agentic QA: evaluating AI agents, RAG apps and LLMs, and using agents to write, run and repair tests.",
   "intros": {
     "work": "A few of my open-source projects: evals, agents, APIs and load.",
     "models": "Small open models I trained, with measured results.",
@@ -33,7 +33,7 @@
         "icon": "retrieval"
       },
       {
-        "name": "Models",
+        "name": "LLMs",
         "icon": "model"
       },
       {
@@ -43,7 +43,7 @@
     ],
     "loop": {
       "label": "Agentic QA loop",
-      "steps": ["Plan", "Generate", "Run", "Evaluate"],
+      "steps": ["Generate", "Run", "Evaluate"],
       "retry": "Broken test: repair and rerun"
     },
     "checks": [
@@ -133,14 +133,14 @@
   "brands": {
     "items": [
       {
-        "name": "Travelers",
-        "kind": "client",
-        "logo": "travelers"
+        "name": "Samsung",
+        "kind": "employer",
+        "logo": "samsung"
       },
       {
-        "name": "Equifax",
+        "name": "Nokia",
         "kind": "client",
-        "logo": "equifax"
+        "logo": "nokia"
       },
       {
         "name": "FOX",
@@ -148,24 +148,44 @@
         "logo": "fox"
       },
       {
-        "name": "Pilot Flying J",
-        "kind": "client",
-        "logo": "pilot"
-      },
-      {
         "name": "Paramount",
         "kind": "client",
         "logo": "paramount"
       },
       {
-        "name": "Falabella",
+        "name": "Equifax",
         "kind": "client",
-        "logo": "falabella"
+        "logo": "equifax"
+      },
+      {
+        "name": "Travelers",
+        "kind": "client",
+        "logo": "travelers"
+      },
+      {
+        "name": "Publicis Sapient",
+        "kind": "employer",
+        "logo": "publicis-sapient"
+      },
+      {
+        "name": "LTIMindtree",
+        "kind": "employer",
+        "logo": "ltimindtree"
+      },
+      {
+        "name": "Pilot Flying J",
+        "kind": "client",
+        "logo": "pilot"
       },
       {
         "name": "Optus Sport",
         "kind": "client",
         "logo": "optus"
+      },
+      {
+        "name": "Falabella",
+        "kind": "client",
+        "logo": "falabella"
       },
       {
         "name": "Mediacorp",

@@ -183,7 +183,7 @@ function row(names: string[], centre: number, gap: number, padding: number) {
 function wide(d: Diagram): string {
   const [cx, cy] = [500, 180];
   const steps = d.loop.steps;
-  const at = [108, 228, 348];
+  const at = [108, 276];
   const outcome = 772;
   // The key, centred under the results.
   const passWidth = d.key.pass.length * CHAR + 38;
@@ -202,7 +202,7 @@ function wide(d: Diagram): string {
     return `M${x} 60V${turn}H${ports[i]}V${cy - 30}`;
   });
   // Leaves by the core's side, clear of the lines above and the plates behind.
-  const retry = `M${cx - 50} ${cy + 20}H${cx - 70}V232H${at[1]}V${cy + 13}`;
+  const retry = `M${cx - 50} ${cy + 20}H${cx - 70}V232H${at[0]}V${cy + 13}`;
 
   const checks = row(
     d.checks.map((c) => c.name),
@@ -221,17 +221,16 @@ function wide(d: Diagram): string {
     ${wires.map((w) => line(w)).join('')}${line(stem)}
     ${tag(30, 100, d.loop.label)}
     ${sources.map((s, i) => box(s.cx, 20, s.width, d.sources[i]!.name, d.sources[i]!.icon)).join('')}
-    ${line(`M${at[0]! + 3} ${cy}H${at[1]! - 3}`)}
-    ${track('tests-wide', [test], { at: cy, from: at[1]!, to: cx - 50, gap: 24, rest: at[1]!, rings: at.slice(1) })}
+    ${track('tests-wide', [test], { at: cy, from: at[0]!, to: cx - 50, gap: 24, rest: at[0]!, rings: at })}
     ${track('results-wide', RESULTS, { at: cy, from: cx + 61, to: 964, gap: 24, rest: 676, rings: [outcome], fadeOut: 100 })}
     ${at.map((x, i) => step(x, cy, true) + text(x, cy - 18, steps[i]!)).join('')}
     ${step(outcome, cy, true)}${text(outcome, cy - 18, d.outcome)}
     ${keyEntry(pass, keyStart, cy + 40, d.key.pass)}${keyEntry(bug, keyStart + passWidth, cy + 40, d.key.bug)}
-    ${line(retry)}${line(`M${at[1]! - 4} ${cy + 17}l4-4 4 4`)}
-    ${text((at[1]! + cx - 70) / 2, 250, d.loop.retry)}
+    ${line(retry)}${line(`M${at[0]! - 4} ${cy + 17}l4-4 4 4`)}
+    ${text((at[0]! + cx - 70) / 2, 250, d.loop.retry)}
     ${flights(wires, retry)}
     ${core(cx, cy, 'hatch-wide')}
-    ${text(cx, cy - 40, steps[3]!)}
+    ${text(cx, cy - 40, steps[2]!)}
     ${checks.map((c, i) => box(c.cx, 330, c.width, d.checks[i]!.name, d.checks[i]!.icon)).join('')}`
   );
 }
@@ -239,8 +238,8 @@ function wide(d: Diagram): string {
 function narrow(d: Diagram): string {
   const cx = 160;
   const steps = d.loop.steps;
-  const at = [184, 236, 288];
-  const cy = 352;
+  const at = [184, 236];
+  const cy = 300;
   const columns = [76, 244];
   const boxWidth = 152;
   const type = 13; // Its text size, as set in css/style.css.
@@ -251,37 +250,36 @@ function narrow(d: Diagram): string {
   // Down between the boxes, then beside the steps to the core.
   const wires = spots.map(({ x, y }) => `${stub(x, y + 20)}V118H${side}V${cy - 16}H${cx + 50}`);
   const inlet = `${spots.map(({ x, y }) => stub(x, y + 20)).join('')}M${cx} 28V118H${side}V${cy - 16}H${cx + 50}`;
-  const retry = `M${cx - 50} ${cy}H88V${at[1]}H${cx - 13}`;
+  const retry = `M${cx - 50} ${cy}H88V${at[0]}H${cx - 13}`;
 
-  const rows = [518, 574, 630];
+  const rows = [466, 522, 578];
   const checkAt = (i: number) =>
     i === 4 ? { x: cx, y: rows[2]! } : { x: columns[i % 2]!, y: rows[Math.floor(i / 2)]! };
   // The checks hang from the core, as they do on the wide drawing.
-  const stem = `M${cx + 50} ${cy + 20}H${side}V504H${cx}V${rows[2]}${[0, 1, 2, 3].map((i) => stub(checkAt(i).x, checkAt(i).y + 20)).join('')}`;
+  const stem = `M${cx + 50} ${cy + 20}H${side}V452H${cx}V${rows[2]}${[0, 1, 2, 3].map((i) => stub(checkAt(i).x, checkAt(i).y + 20)).join('')}`;
 
   return svg(
     'diagram-narrow',
     320,
-    678,
+    626,
     'hatch-narrow',
-    `<rect class="frame" x=".5" y="132" width="319" height="358"/>
+    `<rect class="frame" x=".5" y="132" width="319" height="306"/>
     ${line(inlet)}${line(stem)}
     ${tag(8, 132, d.loop.label)}
     ${spots.map(({ x, y }, i) => box(x, y, boxWidth, d.sources[i]!.name, d.sources[i]!.icon, type)).join('')}
-    ${line(`M${cx} ${at[0]! + 3}V${at[1]! - 3}`)}
-    ${track('tests-narrow', [test], { at: cx, from: at[1]!, to: cy - 30, gap: 26, rest: at[1]!, rings: at.slice(1), upright: true })}
-    ${track('results-narrow', RESULTS, { at: cx, from: cy + 41, to: 454, gap: 18, rest: 424, fadeOut: 16, upright: true })}
+    ${track('tests-narrow', [test], { at: cx, from: at[0]!, to: cy - 30, gap: 26, rest: at[0]!, rings: at, upright: true })}
+    ${track('results-narrow', RESULTS, { at: cx, from: cy + 41, to: 402, gap: 18, rest: 372, fadeOut: 16, upright: true })}
     ${at.map((y, i) => step(cx, y, false) + text(cx + 18, y + 5, steps[i]!, 'start')).join('')}
-    ${line(retry)}${line(`M${cx - 17} ${at[1]! - 4}l4 4-4 4`)}
+    ${line(retry)}${line(`M${cx - 17} ${at[0]! - 4}l4 4-4 4`)}
     ${d.loop.retry
       .split(' ')
-      .map((word, i, words) => text(78, 299 + (i - (words.length - 1) / 2) * 18, word, 'end'))
+      .map((word, i, words) => text(78, 247 + (i - (words.length - 1) / 2) * 18, word, 'end'))
       .join('')}
     ${flights(wires, retry)}
     ${core(cx, cy, 'hatch-narrow')}
-    ${text(cx + 70, cy + 7, steps[3]!, 'start')}
-    ${keyEntry(pass, 194, 419, d.key.pass)}${keyEntry(bug, 194, 441, d.key.bug)}
-    ${text(cx, 470, d.outcome)}
+    ${text(cx + 70, cy + 7, steps[2]!, 'start')}
+    ${keyEntry(pass, 194, 367, d.key.pass)}${keyEntry(bug, 194, 389, d.key.bug)}
+    ${text(cx, 418, d.outcome)}
     ${d.checks.map(({ name, icon }, i) => box(checkAt(i).x, checkAt(i).y, i === 4 ? 320 - 1 : boxWidth, name, icon, type)).join('')}`
   );
 }
